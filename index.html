@@ -719,6 +719,62 @@
     .kpi-val { font-size: 22px; font-weight: 800; color: var(--giraffas-orange); }
     .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
 
+    /* Plano de Chão */
+    .pc-days-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pc-day-btn {
+      border: 1px solid var(--border);
+      background: #FAF8F5;
+      color: var(--giraffas-black);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      min-width: 78px;
+    }
+    .pc-day-btn.active {
+      background: var(--giraffas-orange);
+      color: #FFF;
+      border-color: var(--giraffas-orange);
+    }
+    table.pc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.pc-table th,
+    table.pc-table td {
+      border: 1px solid var(--border);
+      padding: 6px;
+      text-align: center;
+    }
+    table.pc-table th {
+      background: #F3EFE9;
+      font-weight: 800;
+    }
+    table.pc-table input {
+      padding: 5px 6px;
+      font-size: 12px;
+      text-align: center;
+      min-width: 64px;
+    }
+    .pc-auto {
+      font-weight: 800;
+      color: var(--giraffas-orange-dark);
+      background: #FFF8F1;
+    }
+    @media print {
+      .topbar, .sidebar, .backdrop, .no-print { display: none !important; }
+      .main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      .card { box-shadow: none !important; border: 1px solid #CCC !important; break-inside: avoid; }
+    }
+
     /* Responsive */
     @media (max-width: 860px) {
       .menu-btn { display: inline-flex; }
@@ -757,6 +813,7 @@
   <aside class="sidebar" id="sidebar">
     <button class="nav-item active" data-tab="metas">📊 Metas</button>
     <button class="nav-item" data-tab="escala">🗓️ Escala Mensal</button>
+    <button class="nav-item" data-tab="planochao">🗺️ Plano de Chão (7d)</button>
     <button class="nav-item manager-only" data-tab="ocorrencias">📝 Ocorrências</button>
     <button class="nav-item" data-tab="perdas">🗑️ Perdas / Desperdícios</button>
     <button class="nav-item" data-tab="break">🍽️ Break Colaborador</button>
@@ -1078,7 +1135,18 @@
       </div>
 
       <div class="card">
-        <input type="search" id="popSearch" placeholder="🔍 Buscar POP por título ou palavra-chave..." />
+        <div class="escala-toolbar" style="margin-bottom:10px;">
+          <div class="filter-group" id="popFilters">
+            <button type="button" class="filter-pill active" data-pcat="todos">Todos</button>
+            <button type="button" class="filter-pill" data-pcat="Arroz & Feijão">🍚 Arroz & Feijão</button>
+            <button type="button" class="filter-pill" data-pcat="Acompanhamentos">🥔 Acompanhamentos</button>
+            <button type="button" class="filter-pill" data-pcat="Molhos">🥫 Molhos</button>
+            <button type="button" class="filter-pill" data-pcat="Saladas">🥗 Saladas</button>
+            <button type="button" class="filter-pill" data-pcat="Operacional">⚙️ Operacional</button>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:var(--muted);" id="popCountText"></span>
+        </div>
+        <input type="search" id="popSearch" placeholder="🔍 Buscar receita ou POP por título, ingrediente ou palavra-chave..." />
       </div>
 
       <div id="popList"></div>
@@ -1262,6 +1330,170 @@
       </div>
     </section>
 
+
+    <!-- TAB 8: PLANO DE CHÃO (7 DIAS - MODELO GIRAFFAS) -->
+    <section id="tab-planochao" class="tab-panel">
+      <div class="page-head">
+        <h1 class="page-title">🗺️ Plano de Chão — Próximos 7 Dias</h1>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-light btn-sm" onclick="window.print()">🖨️ Imprimir A4</button>
+          <button type="button" class="btn btn-orange btn-sm" id="pcCopyWppBtn">📋 Copiar Plano (WhatsApp)</button>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">PLANEJAMENTO DOS 7 DIAS POSTERIORES (SELECIONE O DIA):</div>
+        <div class="pc-days-bar" id="pcDaysBar"></div>
+      </div>
+
+      <!-- Cabeçalho do Plano de Chão -->
+      <div class="card">
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div>
+            <label>Data Selecionada</label>
+            <input type="text" id="pcDateDisplay" readonly style="font-weight:800;background:#FAF8F5;" />
+          </div>
+          <div>
+            <label>Qtd. Total de Colaboradores (Escala)</label>
+            <input type="number" min="0" id="pcStaffCount" />
+          </div>
+          <div>
+            <label>Equipe Escalada (Manhã / Noite)</label>
+            <div id="pcStaffSummary" style="font-size:13px;font-weight:700;padding:8px 0;color:var(--giraffas-orange-dark);">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloco 1: Objetivos e Metas + Venda Total -->
+      <div class="card">
+        <h3>🎯 Objetivos e Metas (Abertura / Fechamento / Total)</h3>
+        <div style="overflow-x:auto;">
+          <table class="pc-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Indicador</th>
+                <th colspan="2">ABERTURA</th>
+                <th colspan="2">FECHAMENTO</th>
+                <th colspan="2">VENDA - TOTAL</th>
+              </tr>
+              <tr>
+                <th>Unid. / Meta</th>
+                <th>MTC (%)</th>
+                <th>Unid. / Meta</th>
+                <th>MTC (%)</th>
+                <th>Projetado</th>
+                <th>Realizado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>VENDA (R$)</strong></td>
+                <td colspan="2"><input type="number" step="0.01" id="pcAbVenda" placeholder="0,00" /></td>
+                <td colspan="2"><input type="number" step="0.01" id="pcFeVenda" placeholder="0,00" /></td>
+                <td><input type="number" step="0.01" id="pcTotVendaProj" placeholder="0,00" /></td>
+                <td><input type="number" step="0.01" id="pcTotVendaReal" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><strong>TC (Cupons)</strong></td>
+                <td colspan="2"><input type="number" id="pcAbTc" placeholder="0" /></td>
+                <td colspan="2"><input type="number" id="pcFeTc" placeholder="0" /></td>
+                <td><input type="number" id="pcTotTcProj" placeholder="0" /></td>
+                <td><input type="number" id="pcTotTcReal" placeholder="0" /></td>
+              </tr>
+              <tr>
+                <td><strong>TM (R$)</strong></td>
+                <td colspan="2" class="pc-auto" id="pcAbTm">R$ 0,00</td>
+                <td colspan="2" class="pc-auto" id="pcFeTm">R$ 0,00</td>
+                <td class="pc-auto" id="pcTotTmProj">R$ 0,00</td>
+                <td class="pc-auto" id="pcTotTmReal">R$ 0,00</td>
+              </tr>
+              <tr>
+                <td><strong>BEBIDAS</strong></td>
+                <td><input type="number" id="pcAbBebUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcAbBebMtc" placeholder="%" /></td>
+                <td><input type="number" id="pcFeBebUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcFeBebMtc" placeholder="%" /></td>
+                <td colspan="2" class="pc-auto" id="pcTotBebUn">0 un.</td>
+              </tr>
+              <tr>
+                <td><strong>ADICIONAIS</strong></td>
+                <td><input type="number" id="pcAbAdUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcAbAdMtc" placeholder="%" /></td>
+                <td><input type="number" id="pcFeAdUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcFeAdMtc" placeholder="%" /></td>
+                <td colspan="2" class="pc-auto" id="pcTotAdUn">0 un.</td>
+              </tr>
+              <tr>
+                <td><strong>SOBREMESAS</strong></td>
+                <td><input type="number" id="pcAbSobUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcAbSobMtc" placeholder="%" /></td>
+                <td><input type="number" id="pcFeSobUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcFeSobMtc" placeholder="%" /></td>
+                <td colspan="2" class="pc-auto" id="pcTotSobUn">0 un.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bloco 2: Acompanhamento Hora a Hora (08-09 até 22-23) -->
+      <div class="card">
+        <h3>⏱️ Acompanhamento Hora a Hora (08h às 23h)</h3>
+        <div style="overflow-x:auto;">
+          <table class="pc-table" id="pcHourlyTable"></table>
+        </div>
+      </div>
+
+      <!-- Bloco 3: Desperdício e Perdas Justificadas -->
+      <div class="card">
+        <h3>🗑️ Desperdício e Perdas Justificadas (Kg)</h3>
+        <form id="pcLossForm" class="form-grid manager-only no-print" style="margin-bottom:14px;">
+          <div>
+            <label>Quantidade (Kg)</label>
+            <input type="number" step="0.01" min="0.01" id="pcLossKg" placeholder="Ex: 0.50" required />
+          </div>
+          <div>
+            <label>Origem</label>
+            <select id="pcLossOrigin" required>
+              <option value="Estoque">Estoque</option>
+              <option value="Produzido">Produzido</option>
+            </select>
+          </div>
+          <div>
+            <label>Produto</label>
+            <input type="text" id="pcLossProd" placeholder="Ex: Filé de Frango" required />
+          </div>
+          <div>
+            <label>Motivo da Perda</label>
+            <input type="text" id="pcLossReason" list="motivoSuggestions" placeholder="Ex: Validade / Queimado" required />
+          </div>
+          <div>
+            <label>Assinatura / Responsável</label>
+            <input type="text" id="pcLossResp" placeholder="Nome" required />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-orange" style="width:100%;justify-content:center;">+ Registrar</button>
+          </div>
+        </form>
+
+        <div style="overflow-x:auto;">
+          <table class="pc-table">
+            <thead>
+              <tr>
+                <th>Qtd. (Kg)</th>
+                <th>Estoque / Produzido</th>
+                <th>Produto</th>
+                <th>Motivo da Perda</th>
+                <th>Responsável</th>
+                <th class="manager-only no-print">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="pcLossTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Modal PIN -->
@@ -1413,6 +1645,7 @@
       breaks: [],
       checklistDrafts: { abertura: {}, passagem: {}, fechamento: {} },
       checklistRecords: [],
+      planoChao: {},
       updatedAt: 0 // 0 garante que um dispositivo novo receba os dados da nuvem sem sobrescrever
     };
 
@@ -1614,6 +1847,7 @@
       state.selectedMonth = e.target.value || currentMonthStr;
       saveState();
       renderEscala();
+      renderPlanoChao();
     });
 
     function getDaysInMonth(ym) {
@@ -2347,16 +2581,49 @@
       toast('Registro de perda excluído.');
     };
 
-    // POPs
+    // POPs (com Receituário Oficial Medidas Caseiras 2026)
+    const OFFICIAL_RECEITUARIO_POPS = [{"id": "rec_00a", "cat": "Operacional", "title": "00A. Utensílios Obrigatórios (Receituário 2026)", "content": "UTENSÍLIOS PADRÃO GIRAFFAS:\n• Colheres medidoras: 1,25 ml | 2,5 ml | 5 ml | 20 ml\n• Xícaras medidoras (cups): 1/4 cup | 1/3 cup | 1/2 cup | 1 cup\n  (Atenção: utilize sempre o lado liso da faca serrilhada para nivelar)\n• Kit bowls preto (1 kit com 6 peças)\n• Potes para mantimentos (2 kits)\n• Béquer plástico / Jarra medidora (1 kit)\n• Conjunto bowls e jarras (2 kits)\n• Balde graduado (1 unidade)\n\nMEDIDAS DE CUBAS E BISNAGAS:\n1 cuba grande | 1/2 cuba grande | 1/3 cuba grande | 1 cuba pequena | 1/2 cuba pequena | 1/3 cuba pequena | 1/4 cuba pequena | 1 bisnaga FIFO | 1/2 bisnaga FIFO | Porção única."}, {"id": "rec_00b", "cat": "Operacional", "title": "00B. Pré-preparo (Dia Anterior 16:00 e Abertura 08:00)", "content": "PRÉ-PREPARO (DIA ANTERIOR — 16:00):\n• Higienização e sanitização:\n  1º Alface americana | 2º Limão Tahiti | 3º Cenoura | 4º Repolho branco e roxo | 5º Salsinha | 6º Tomate\n• Manipulações:\n  1º Alho picado | 2º Cebola picada/fatiada | 3º Alface | 4º Cenoura ralada | 5º Salsinha (separar folhas) | 6º Repolho\n• Preparo: 1º Óleo de bacon\n\nPREPARO (ABERTURA — 08:00):\n• Cortes: 1º Tomate rodelas/cubos\n• Saladas - Mix: 1º Mix salada | 2º Mix salada americana\n* Verifique sempre a validade de cada item na tabela de validades."}, {"id": "rec_00c", "cat": "Operacional", "title": "00C. Ordem de Preparação da Cozinha", "content": "SEQUÊNCIA PADRÃO DE PRODUÇÃO:\n01º Selecionar e iniciar o preparo do feijão\n02º Cortes do hortifrúti (tomate)\n03º Molho de ervas com alho e vinagrete\n04º Arroz Branco\n05º Aquecimento dos molhos\n06º Molho shoyu e estrogonofe\n07º Finalizar o feijão\n08º Purê de batata\n09º Arroz com brócolis e Arroz Primavera\n10º Salada de Legumes\n11º Preparação das saladas (mix, salada americana e salada de repolho com vinagrete)\n12º Farofa Giraffas e Molho acebolado"}, {"id": "rec_01", "cat": "Arroz & Feijão", "title": "01. Arroz Branco Giraffas", "content": "MEDIDAS (2+1/2 cubas G | 1+1/2 cubas G | 1/2 cuba G | 1/3 cuba G):\n• Arroz tipo A (agulhinha): 5 kg | 2,5 kg | 6 cups + 1/2 cup | 3 cups + 1/4 cup\n• Alho picado in natura: 1/4 cup + 1 col. 20ml | 2 col. 20ml | 1 col. 20ml | 1 col. 5ml\n• Cebola: 2 cups | 1 cup | 1/2 cup | 2 col. 20ml\n• Sal: 1/3 cup + 1 col. 20ml | 2 col. 20ml + 1 col. 5ml | 1 col. 20ml + 1 col. 1,25ml | 3 col. 5ml\n• Água filtrada: 9-11 L | 4,5-5,5 L | 2,25-2,75 L | 1-1,35 L\n• Óleo de soja: 200 ml | 100 ml | 50 ml | 25 ml\n• Margarina: 120 g | 60 g | 30 g | 15 g\n• Rendimento (1 ramequim): 80 | 40 | 20 | 10 porções\n\nPREPARO:\n1. Fogo baixo: coloque óleo, margarina e cebola; espere a cebola amolecer.\n2. Acrescente alho, água e sal, misture, tampe e espere ferver (enquanto isso lave o arroz).\n3. Fogo alto: ao ferver, acrescente o arroz lavado, misture e tampe.\n4. Quando ferver novamente, passe para fogo médio.\n5. Quando a água da superfície secar, passe para fogo baixo e acione o timer por 6 minutos.\n6. Retire do fogão e deixe descansar por 15 minutos.\n7. Unte a cuba com óleo de soja, solte os grãos com garfo trinchante e armazene tampado em banho-maria."}, {"id": "rec_02", "cat": "Arroz & Feijão", "title": "02. Porcionamento de Brócolis", "content": "REGRA DE DEGELO E VALIDADE:\n• Faça o degelo de 1 pacote por vez, por no máximo 30 minutos, sob refrigeração.\n• Porcione e armazene imediatamente no congelador por até 15 dias.\n\nPORCIONAMENTO:\n• Porção única: meça 1/4 cup de flor de brócolis e nivele com as costas da faca.\n• Porções maiores: meça 1/2 cup de flor de brócolis e nivele com as costas da faca.\n• Coloque no saco de primeiro uso, feche dobrando e adicione a etiqueta de validade."}, {"id": "rec_03", "cat": "Arroz & Feijão", "title": "03. Arroz com Brócolis", "content": "MEDIDAS (2 cubas P | 1 cuba P | 1/2 cuba P | Porção única):\n• Arroz pronto: 16 cups | 8 cups | 5 cups + 1/3 cup | 1 ramequim\n• Flor de brócolis: 10 porções de 1/2 | 5 porções de 1/2 | 3 porções de 1/2 | 1 porção de 1/4\n• Óleo de soja: 30 ml | 15 ml | 10 ml | —\n• Sal: 1 col. 5ml | 1 col. 2,5ml | 1 col. 1,25ml | —\n• Rendimento (1 ramequim): 20 | 10 | 6 | 1 porção\n\nPREPARO (CUBAS):\n1. Fogo médio: aqueça o óleo e refogue o brócolis até quebrar todo o gelo e aquecer por completo.\n2. Acrescente o sal, misture e desligue o fogo.\n3. Misture o brócolis com o arroz na panela, transfira para a cuba e armazene tampado em banho-maria.\n\nPREPARO (PORÇÃO ÚNICA):\n1. Aqueça a porção única de brócolis em um bowl no micro-ondas (1 min para 1 porção / 2 min para 4 porções).\n2. Meça o arroz do banho-maria no ramequim, misture com o brócolis, volte ao ramequim e monte no prato (consumo imediato)."}, {"id": "rec_04", "cat": "Arroz & Feijão", "title": "04. Arroz Primavera", "content": "MEDIDAS (1 cuba P | 1/2 cuba P | Porção única):\n• Arroz branco: 6 cups | 4 cups | 1 ramequim infantil\n• Salada de legumes pronta: 3 cups | 2 cups | 1 concha de bico\n• Rendimento (1 ramequim): 10 | 6 | 1 porção\n\nPREPARO (CUBAS):\n1. Em um bowl grande, misture o arroz branco com os legumes usando colher de serviço.\n2. Transfira imediatamente para uma cuba, tampe e armazene em banho-maria.\n3. Preencha a tabela com 2 horas de validade.\n\nPREPARO (PORÇÃO ÚNICA):\n1. Meça o arroz branco no ramequim infantil e vire em um bowl.\n2. Adicione 1 concha de bico de legumes e misture com um garfo.\n3. Transfira para o ramequim laranja, pressione com a colher infantil para compactar e desenforme no prato."}, {"id": "rec_05", "cat": "Arroz & Feijão", "title": "05. Óleo de Bacon Giraffas", "content": "MEDIDAS (1 Receita | 1/2 Receita):\n• Óleo de soja: 900 ml | 450 ml\n• Bacon picado: 1 cup + 1/2 cup | 1/2 cup\n• Rendimento: 1 kg | 500 g\n\nPREPARO:\n1. Bata o óleo de soja e o bacon picado no liquidificador até ficar homogêneo.\n2. Armazene tampado sob refrigeração."}, {"id": "rec_06", "cat": "Arroz & Feijão", "title": "06. Feijão Carioca Giraffas", "content": "MEDIDAS (2 cubas G | 1+1/2 G | 1+1/3 G | 1 G | 1/3 G):\n• Feijão carioca: 4 kg | 3 kg | 2 kg | 1 kg | 500 g\n• Água filtrada: 10-12 L | 7,5-9 L | 5-6 L | 2,5-3,5 L | 2-3 L\n• Óleo de bacon: 600 ml | 450 ml | 300 ml | 150 ml | 70 ml\n• Alho picado: 1/2+1/4 cup | 1/2 cup+1 col. 20ml | 1/3 cup+1 col. 5ml | 2 col. 20ml | 2 col. 5ml\n• Sal: 2x 1/3 cup | 1/2 cup | 1/3 cup | 1 col. 20ml+3 col. 5ml | 1 col. 20ml\n• Rendimento (1 concha padrão): 116 | 87 | 58 | 29 | 14 porções\n\nPREPARO:\n1. Escolha e lave o feijão. Ferva em fogo alto por 20 min, depois lave e escorra.\n2. Leve à pressão com água e sal em fogo alto. Ao pegar pressão, baixe para fogo médio por 35-45 min.\n3. Desligue o fogo e aguarde a pressão sair completamente antes de abrir (use luva térmica).\n4. Doure o alho no óleo de bacon (fogo médio). Amasse 1 escumadeira de grãos cozidos por kg de feijão no tempero.\n5. Misture ao feijão, ferva por 5-10 min e armazene tampado em banho-maria."}, {"id": "rec_07", "cat": "Arroz & Feijão", "title": "07. Feijão Preto Giraffas", "content": "MEDIDAS (2 cubas G | 1+1/2 G | 1+1/3 G | 1 G | 1/3 G):\n• Feijão preto: 4 kg | 3 kg | 2 kg | 1 kg | 500 g\n• Água filtrada: 12-14 L | 9,5-11 L | 7-8 L | 4,5-5 L | 2,5-3 L\n• Óleo de bacon: 600 ml | 450 ml | 300 ml | 150 ml | 70 ml\n• Alho picado: 1/2+1/4 cup | 1/2 cup+1 col. 20ml | 1/3 cup+1 col. 5ml | 2 col. 20ml | 2 col. 5ml\n• Sal: 2x 1/3 cup | 1/2 cup | 1/3 cup | 1 col. 20ml+3 col. 5ml | 1 col. 20ml\n• Rendimento (1 concha padrão): 116 | 87 | 58 | 29 | 14 porções\n\nPREPARO:\n1. Escolha e lave o feijão. Misture feijão, água e sal; após ferver, conte 20 min (fogo alto).\n2. Tampe a panela e aguarde pegar pressão. Em fogo baixo, cozinhe por 40-45 min.\n3. Desligue e aguarde a pressão sair completamente antes de abrir.\n4. Doure o alho no óleo de bacon (fogo médio) e amasse 1 escumadeira de grãos por kg de feijão.\n5. Misture ao feijão, ferva por 5-10 min e armazene tampado em banho-maria."}, {"id": "rec_08", "cat": "Arroz & Feijão", "title": "08. Caldo de Feijão (Rendimento)", "content": "MEDIDAS (Porção Única):\n• Feijão carioca/preto cozido: 1 cup\n• Alho in natura picado: 1 col. 5ml\n• Sal: 1 col. 1,25ml\n• Água filtrada: 500 ml\n• Óleo de bacon: 25 ml\n\nPREPARO:\n1. Bata tudo no liquidificador até ficar homogêneo.\n2. Leve para ferver (caso forme espuma, ferva por mais 1 minuto).\n3. Junte o caldo fervido na cuba de feijão já abastecida e misture.\n* Repita sempre que o feijão estiver sem caldo."}, {"id": "rec_09", "cat": "Acompanhamentos", "title": "09. Farofa Giraffas", "content": "MEDIDAS (1 cuba P | 1/2 P | 1/3 P | 1/4 P):\n• Farinha de mandioca: 2,4 kg | 1,2 kg | 4 cups | 2 cups\n• Bacon picado: 4+1/2 cups | 2 cups | 1/2 cup | 1/4 cup\n• Cebola: 4 cups | 2+1/2 cups | 2x 1/2 cup | 1/2 cup\n• Margarina: 280 g | 140 g | 70 g | 50 g\n• Sal: 1 col. 20ml+3 col. 5ml | 1 col. 20ml | 2 col. 5ml | 1 col. 5ml\n• Óleo de bacon: 225 ml | 110 ml | 55 ml | 40 ml\n• Óleo de soja: 100 ml | 50 ml | 25 ml | 10 ml\n• Ovos: 14 un. | 8 un. | 5 un. | 3 un.\n• Rendimento (1 concha de bico): 102 | 50 | 24 | 12 porções\n\nPREPARO:\n1. Quebre 1 ovo por vez (para evitar ovos ruins) e bata previamente.\n2. Fogo médio: aqueça o óleo de soja, mexa os ovos em pequenos pedaços e reserve em um bowl.\n3. Na mesma panela (fogo médio), mexa óleo de bacon, margarina, bacon e cebola até amolecerem (NÃO fritar o bacon).\n4. Acrescente o sal e a farinha, misture e desligue o fogo.\n5. Misture os ovos reservados e armazene tampado em banho-maria."}, {"id": "rec_10", "cat": "Acompanhamentos", "title": "10. Purê de Batata Giraffas", "content": "MEDIDAS (1 cuba G | 2 cubas P | 1 cuba P | 1/2 cuba P):\n• Flocos de batata: 6 cups | 3+1/4 cups | 1+1/2 cup+1 col. 20ml | 1/2 cup+2 col. 20ml\n• Leite: 700 ml | 300 ml | 150 ml | 75 ml\n• Água filtrada: 2 L | 1,2 L | 600 ml | 300 ml\n• Margarina: 150 g | 100 g | 50 g | 25 g\n• Sal: 1 col. 20ml | 2 col. 5ml | 1 col. 5ml | 1 col. 2,5ml\n• Rendimento (1 colher de serviço): 22 | 12 | 6 | 3 porções\n\nPREPARO:\n1. Fogo baixo: coloque água, margarina e sal, tampe e espere levantar fervura.\n2. Misture para derreter a margarina, acrescente os flocos e misture até ficar homogêneo.\n3. Adicione o leite, misture até atingir a cremosidade desejada e desligue o fogo.\n4. Finalize a homogeneização por 1 minuto e armazene tampado em banho-maria."}, {"id": "rec_11", "cat": "Saladas", "title": "11 & 12. Preparo e Montagem da Salada de Legumes", "content": "MEDIDAS (Receita Maior | Receita Pequena):\n• Seleta de legumes congelada: 900 g | 450 g\n• Molho de ervas: 1/4 cup | 1 col. 20ml + 1 col. 5ml\n• Sal fino: 2 col. 5ml | 1 col. 5ml\n• Rendimento: 9 porções | 4,5 porções\n\nPREPARO:\n1. Em uma frigideira (fogo baixo), adicione o molho de ervas e o sal fino e misture.\n2. Adicione os legumes congelados e refogue por 4 minutos mexendo delicadamente até descongelar e temperar por completo.\n3. Armazene em GN na pista fria ou porcionado (100g) na geladeira.\n\nMONTAGEM:\n• 2 conchas de bico (ou 1 porção de 100g) direto no prato.\n• ATENÇÃO: Produto servido FRIO — NÃO esquentar!"}, {"id": "rec_13", "cat": "Saladas", "title": "13. Maionese de Legumes", "content": "MEDIDAS (Porção):\n• Salada de legumes pronta: 2 conchas de bico cheias (ou 1 porção de 100g)\n• Maionese caseira: 4 voltas em espiral (de fora para dentro)\n\nPREPARO:\n1. Em um bowl preto, adicione os legumes e dê 4 voltas de maionese caseira.\n2. Misture bem e transfira para o prato.\n• ATENÇÃO: Produto servido FRIO — NÃO esquentar!"}, {"id": "rec_14", "cat": "Molhos", "title": "14. Molho Vinagrete Giraffas", "content": "MEDIDAS (2 cubas P | 1 cuba P | 1/2 P | 1/3 P):\n• Tomate em cubos: 6 cups | 3 cups | 3x 1/2 cup | 3x 1/4 cup\n• Salsinha picada: 5x 1/2 cup | 1+1/2 cup | 1/2 cup | 1/4 cup\n• Cebola picada: 9 cups | 4 cups | 2 cups | 1 cup\n• Sal: 1/3 cup | 1 col. 20ml+2 col. 5ml | 1 col. 20ml | 2 col. 5ml\n• Água filtrada: 1,6 L | 800 ml | 400 ml | 200 ml\n• Azeite: 400 ml | 200 ml | 100 ml | 50 ml\n• Vinagre: 600 ml | 300 ml | 150 ml | 75 ml\n• Rendimento: 94 | 47 | 23 | 12 porções\n\nPREPARO:\n1. Na cuba, misture tomate em cubos, cebola picada, salsinha e sal.\n2. Acrescente vinagre, água e azeite e misture bem.\n3. Armazene tampado na pista fria ou no refrigerador."}, {"id": "rec_15", "cat": "Molhos", "title": "15. Molho Vinagrete Defumado (Porção Única)", "content": "MEDIDAS (1 porção):\n• Molho defumado (FIFO): 1 volta no fundo do copo\n• Molho de ervas: ponta da colher infantil drenada\n• Vinagrete: 1 concha de bico\n\nPREPARO:\n1. Dê 1 volta de molho defumado no fundo do copo.\n2. Adicione a ponta da colher infantil de molho de ervas drenado.\n3. Adicione 1 concha de bico de vinagrete, misture no copo com a colher infantil e sirva (consumo imediato)."}, {"id": "rec_16", "cat": "Molhos", "title": "16. Molho Ervas com Alho Giraffas", "content": "MEDIDAS (Grande | Média | Pequena):\n• Azeite: 450g / 500ml | 225g / 275ml | 160g / 200ml\n• Salsinha picada: 2 cups | 1+1/2 cup | 1/2 cup + 1 col. 20ml\n• Alho in natura: 2 col. 20ml | 1 col. 20ml | 2 col. 5ml\n• Suco de limão: 3 col. 5ml | 2 col. 5ml | 1 col. 5ml\n• Sal refinado: 3 col. 1,25ml | 2 col. 1,25ml | 1 col. 1,25ml\n• Rendimento (1 concha de bico): 18 | 10 | 6 porções\n\nPREPARO:\n1. Misture os sólidos (salsinha, alho e sal).\n2. Acrescente os líquidos (suco de limão e azeite) e mexa até ficar uniforme.\n3. Armazene tampado na pista fria ou no refrigerador."}, {"id": "rec_17", "cat": "Molhos", "title": "17. Molho Acebolado Giraffas", "content": "MEDIDAS (1 cuba P | 1/2 P | 1/3 P):\n• Cebola: 1 kg | 500 g | 250 g\n• Sal fino: cobrir toda a superfície\n• Molho Shoyu: 1 concha bico | 1/2 concha bico | 2 colheres infantis\n• Rendimento: 28 | 14 | 7 porções\n\nPREPARO:\n1. Em tábua verde, corte as extremidades, descasque e fatie na vertical (0,5 cm). Separe as rodelas em saco de 1º uso.\n2. No platen liso, borrife óleo, adicione a cebola, polvilhe sal fino cobrindo toda a superfície e grelhe:\n   • Com platen: 3 minutos | Sem platen: 3 minutos de cada lado.\n3. Transfira para a cuba, adicione o molho shoyu, misture e armazene tampado em banho-maria."}, {"id": "rec_18", "cat": "Molhos", "title": "18. Molho Shoyu com Cebola", "content": "MEDIDAS (1 bag | 1/2 bag | 1/3 bag):\n• Molho shoyu: 1,1 L | 550 ml | 275 ml\n• Cebola picada: 1 + 1/3 cup | 1/2 cup | 1/3 cup\n• Margarina: 80 g | 50 g | 25 g\n• Rendimento (1 concha de bico): 26 | 13 | 6 porções\n\nATENÇÃO À MARCA:\n• Alegria: já contém cebola (NÃO precisa fazer pré-preparo com cebola).\n• Kerry: NÃO contém cebola (fazer o pré-preparo abaixo).\n\nPREPARO:\n1. Fogo médio: refogue a cebola picada na margarina.\n2. Fogo baixo: adicione o molho shoyu e mexa até levantar fervura por 2 minutos (NÃO use fogo alto para não engrossar).\n3. Armazene tampado em banho-maria."}, {"id": "rec_19", "cat": "Molhos", "title": "19. Aquecimento / Regeneração dos Molhos", "content": "MOLHOS: Estrogonofe, Madeira e Tomate (1 bag: 1,1kg | 1/2: 550g | 1/3: 360g)\n\nNO FOGÃO:\n1. Aqueça em fogo médio e deixe levantar fervura por 2 minutos em fogo baixo (NÃO usar fogo alto).\n2. Armazene tampado em banho-maria.\n\nNO MICRO-ONDAS (PORÇÃO ÚNICA):\n• 100 ml no copo verde: exatamente 0:20 seg (NÃO ultrapassar 20s, o copo pode derreter/estourar).\n\nNO MICRO-ONDAS (PORÇÕES MAIORES em jarra/copo medidor):\n• 200 ml: 1:30 min | 400 ml: 3:00 min | 600 ml: 5:00 min → Armazene tampado em banho-maria."}, {"id": "rec_20", "cat": "Saladas", "title": "20. Mix de Salada Giraffas", "content": "MEDIDAS (2 cubas P | 1 cuba P | 1/2 cuba P):\n• Alface americana cortada: 500 g | 250 g | 125 g\n• Repolho roxo cortado fino: 100 g | 50 g | 25 g\n• Cenoura ralada fina: 100 g | 50 g | 25 g\n• Rendimento: 700 g | 350 g | 175 g\n\nPREPARO:\n1. Pese cada ingrediente (lembre-se de tirar a tara da balança).\n2. Misture com a pinça até ficar uniforme.\n3. Transfira para saco de 1º uso, retire o ar, feche e armazene tampado na pista fria ou refrigerador."}, {"id": "rec_21", "cat": "Saladas", "title": "21. Mix para Salada Americana", "content": "MEDIDAS (2 cubas P | 1 cuba P):\n• Repolho branco cortado fino (0,5mm, sem talo): 300 g | 150 g\n• Repolho roxo cortado fino (0,5mm, sem talo): 150 g | 75 g\n• Cenoura ralada fina (ralador 4 faces): 150 g | 75 g\n• Rendimento: 12 lanche / 6 prato | 6 lanche / 3 prato\n\nPREPARO:\n1. No saco de 1º uso, pese os ingredientes (tirando a tara da balança).\n2. Misture dentro do saco, retire o ar, feche e armazene tampado na pista fria ou refrigerador."}, {"id": "rec_22", "cat": "Saladas", "title": "22. Salada Americana", "content": "MEDIDAS (Receita Maior | Porção Pratos | Porção Sanduíches):\n• Mix de Salada Americana: 1 kg | 2 pinças cheias | 1 pinça cheia\n• Maionese caseira: 400 g | 4 voltas | 2 voltas\n• Rendimento: 10 porções | 1 porção | 1/2 porção\n\nPREPARO:\n1. No bowl preto, adicione o mix e acrescente a maionese em voltas (de fora para dentro).\n2. Misture até ficar homogêneo (maionese aparente e cores do repolho roxo e cenoura em destaque) e sirva."}, {"id": "rec_23", "cat": "Saladas", "title": "23. Salada de Repolho com Vinagrete", "content": "MEDIDAS (1 cuba P | 1/2 cuba P | Porção única):\n• Mix de salada americana: 600 g | 300 g | 2 pinças\n• Vinagrete levemente drenado: 10 conchas de bico | 6 conchas | 1 concha\n• Rendimento: 10 | 6 | 1 porção\n\nPREPARO:\n1. Pese o mix (tirando a tara) e adicione o vinagrete levemente drenado.\n2. Misture com pinça (ou garfo na porção única) até ficar uniforme.\n3. Armazene tampado na pista fria e preencha a tabela com 2 horas de validade."}, {"id": "rec_24", "cat": "Acompanhamentos", "title": "24. Cobertura de Doce de Leite", "content": "MEDIDAS (Receita Maior | Receita Pequena):\n• Doce de leite: 500 g | 250 g\n• Leite integral: 50 ml | 25 ml\n\nPREPARO:\n1. Em um bowl, misture o doce de leite e o leite integral até ficar homogêneo.\n2. Transfira para uma bisnaga FIFO e preencha a etiqueta de validade."}, {"id": "rec_25", "cat": "Operacional", "title": "25. Degustação Obrigatória (Início de Plantão e Produção)", "content": "IMPORTANTE: O gerente deve realizar a degustação a cada início de plantão e a cada produção.\n\nOS 14 ITENS DE DEGUSTAÇÃO:\n1. Arroz Branco\n2. Arroz com Brócolis\n3. Arroz Primavera\n4. Salada de Legumes (pronta)\n5. Purê de Batata\n6. Farofa Giraffas\n7. Feijão\n8. Molho Estrogonofe\n9. Molho de Tomate\n10. Molho Madeira\n11. Molho Shoyu\n12. Molho Vinagrete\n13. Molho Acebolado\n14. Molho Ervas com Alho"}];
+    let popCategory = 'todos';
+
+    function mergeOfficialPopsOnce() {
+      if (!state.pops) state.pops = [];
+      const existingIds = new Set(state.pops.map(p => p.id));
+      let added = 0;
+      OFFICIAL_RECEITUARIO_POPS.forEach(op => {
+        if (!existingIds.has(op.id)) {
+          state.pops.push(clone(op));
+          added++;
+        }
+      });
+      if (added > 0 && !state.receituario2026Merged) {
+        state.receituario2026Merged = true;
+        saveState();
+      }
+    }
+    mergeOfficialPopsOnce();
+
+    document.querySelectorAll('#popFilters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#popFilters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        popCategory = btn.dataset.pcat;
+        renderPops();
+      });
+    });
+
     function renderPops() {
       const q = (document.getElementById('popSearch').value || '').toLowerCase();
-      const items = (state.pops || []).filter(p =>
-        p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q)
-      );
+      const items = (state.pops || []).filter(p => {
+        const cat = p.cat || 'Operacional';
+        if (popCategory !== 'todos' && cat !== popCategory) return false;
+        return p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q);
+      });
+      const cntEl = document.getElementById('popCountText');
+      if (cntEl) cntEl.textContent = `${items.length} POP(s)`;
       document.getElementById('popList').innerHTML = items.length ? items.map(p => `
         <details class="pop-item">
           <summary>
-            <span>${esc(p.title)}</span>
+            <span><span class="badge badge-media">${esc(p.cat || 'Operacional')}</span>${esc(p.title)}</span>
             <button type="button" class="btn btn-danger btn-sm manager-only" onclick="event.preventDefault();event.stopPropagation();deletePop('${esc(p.id)}')">Excluir</button>
           </summary>
           <div class="pop-body">${esc(p.content)}</div>
@@ -3091,6 +3358,259 @@
       a.click();
       URL.revokeObjectURL(url);
       toast('CSV exportado!', 'success');
+    });
+
+    // =========================================================================
+    // PLANO DE CHÃO (7 DIAS POSTERIORES — MODELO GIRAFFAS)
+    // =========================================================================
+    const PC_HOURS = [
+      '08 - 09', '09 - 10', '10 - 11', '11 - 12', '12 - 13',
+      '13 - 14', '14 - 15', '15 - 16', '16 - 17', '17 - 18',
+      '18 - 19', '19 - 20', '20 - 21', '21 - 22', '22 - 23'
+    ];
+    const WEEK_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    function getIsoDateOffset(offsetDays) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    let pcSelectedDate = getIsoDateOffset(0);
+
+    function getPcDayData(iso) {
+      if (!state.planoChao) state.planoChao = {};
+      if (!state.planoChao[iso]) {
+        state.planoChao[iso] = {
+          staffCount: '',
+          abVenda: '', feVenda: '', totVendaProj: '', totVendaReal: '',
+          abTc: '', feTc: '', totTcProj: '', totTcReal: '',
+          abBebUn: '', abBebMtc: '', feBebUn: '', feBebMtc: '',
+          abAdUn: '', abAdMtc: '', feAdUn: '', feAdMtc: '',
+          abSobUn: '', abSobMtc: '', feSobUn: '', feSobMtc: '',
+          hourly: {},
+          losses: []
+        };
+      }
+      return state.planoChao[iso];
+    }
+
+    function getEscalaCountForIso(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const ym = `${y}-${String(m).padStart(2, '0')}`;
+      let mCnt = 0, nCnt = 0;
+      (state.employees || []).forEach(emp => {
+        const v = String(getEmpCell(emp, ym, d)).toUpperCase();
+        if (['F', 'FB', 'FA', 'AT'].includes(v)) return;
+        if (isNightShift(v)) nCnt++;
+        else mCnt++;
+      });
+      return { mCnt, nCnt, total: mCnt + nCnt };
+    }
+
+    function renderPlanoChao() {
+      // Barra dos 7 dias (Hoje + 6 posteriores)
+      const bar = document.getElementById('pcDaysBar');
+      let barHtml = '';
+      for (let i = 0; i < 7; i++) {
+        const iso = getIsoDateOffset(i);
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const lbl = i === 0 ? 'Hoje' : WEEK_SHORT[dt.getDay()];
+        barHtml += `<button type="button" class="pc-day-btn ${iso === pcSelectedDate ? 'active' : ''}" onclick="selectPcDate('${iso}')">${lbl}<br><small>${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}</small></button>`;
+      }
+      bar.innerHTML = barHtml;
+
+      const data = getPcDayData(pcSelectedDate);
+      const [sy, sm, sd] = pcSelectedDate.split('-');
+      const sDt = new Date(Number(sy), Number(sm) - 1, Number(sd));
+      document.getElementById('pcDateDisplay').value = `${sd}/${sm}/${sy} (${WEEK_SHORT[sDt.getDay()]})`;
+
+      const escInfo = getEscalaCountForIso(pcSelectedDate);
+      const staffInput = document.getElementById('pcStaffCount');
+      staffInput.value = data.staffCount !== '' ? data.staffCount : escInfo.total;
+      staffInput.disabled = !isManager;
+      document.getElementById('pcStaffSummary').textContent = `☀️ ${escInfo.mCnt} Manhã  •  🌙 ${escInfo.nCnt} Noite  (Total: ${escInfo.total})`;
+
+      // Campos de Objetivos e Metas
+      const fieldMap = [
+        ['pcAbVenda', 'abVenda'], ['pcFeVenda', 'feVenda'],
+        ['pcTotVendaProj', 'totVendaProj'], ['pcTotVendaReal', 'totVendaReal'],
+        ['pcAbTc', 'abTc'], ['pcFeTc', 'feTc'],
+        ['pcTotTcProj', 'totTcProj'], ['pcTotTcReal', 'totTcReal'],
+        ['pcAbBebUn', 'abBebUn'], ['pcAbBebMtc', 'abBebMtc'], ['pcFeBebUn', 'feBebUn'], ['pcFeBebMtc', 'feBebMtc'],
+        ['pcAbAdUn', 'abAdUn'], ['pcAbAdMtc', 'abAdMtc'], ['pcFeAdUn', 'feAdUn'], ['pcFeAdMtc', 'feAdMtc'],
+        ['pcAbSobUn', 'abSobUn'], ['pcAbSobMtc', 'abSobMtc'], ['pcFeSobUn', 'feSobUn'], ['pcFeSobMtc', 'feSobMtc']
+      ];
+      fieldMap.forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        el.value = data[key] ?? '';
+        el.disabled = !isManager;
+      });
+
+      updatePcComputed(data);
+
+      // Tabela Hora a Hora
+      const hTable = document.getElementById('pcHourlyTable');
+      let hHtml = `
+        <thead>
+          <tr>
+            <th rowspan="2">HORÁRIO</th>
+            <th colspan="2">VENDA (R$)</th>
+            <th colspan="2">TC</th>
+            <th colspan="2">TM (R$)</th>
+          </tr>
+          <tr>
+            <th>Projetado</th><th>Realizado</th>
+            <th>Projetado</th><th>Realizado</th>
+            <th>Projetado</th><th>Realizado</th>
+          </tr>
+        </thead><tbody>`;
+
+      let sumVP = 0, sumVR = 0, sumTP = 0, sumTR = 0;
+      PC_HOURS.forEach(hr => {
+        const row = data.hourly?.[hr] || {};
+        const vp = Number(row.vp) || 0, vr = Number(row.vr) || 0;
+        const tp = Number(row.tp) || 0, tr = Number(row.tr) || 0;
+        sumVP += vp; sumVR += vr; sumTP += tp; sumTR += tr;
+        const tmP = tp > 0 ? formatBRL(vp / tp) : 'R$ 0,00';
+        const tmR = tr > 0 ? formatBRL(vr / tr) : 'R$ 0,00';
+        const dis = isManager ? '' : 'disabled';
+        hHtml += `
+          <tr>
+            <td><strong>${hr}</strong></td>
+            <td><input type="number" step="0.01" value="${esc(row.vp ?? '')}" ${dis} onchange="setPcHour('${hr}','vp',this.value)" /></td>
+            <td><input type="number" step="0.01" value="${esc(row.vr ?? '')}" ${dis} onchange="setPcHour('${hr}','vr',this.value)" /></td>
+            <td><input type="number" value="${esc(row.tp ?? '')}" ${dis} onchange="setPcHour('${hr}','tp',this.value)" /></td>
+            <td><input type="number" value="${esc(row.tr ?? '')}" ${dis} onchange="setPcHour('${hr}','tr',this.value)" /></td>
+            <td class="pc-auto">${tmP}</td>
+            <td class="pc-auto">${tmR}</td>
+          </tr>`;
+      });
+
+      const totTmP = sumTP > 0 ? formatBRL(sumVP / sumTP) : 'R$ 0,00';
+      const totTmR = sumTR > 0 ? formatBRL(sumVR / sumTR) : 'R$ 0,00';
+      hHtml += `
+        </tbody><tfoot>
+          <tr style="background:#EBE5DC;font-weight:800;">
+            <td>TOTAL</td>
+            <td>${formatBRL(sumVP)}</td>
+            <td>${formatBRL(sumVR)}</td>
+            <td>${sumTP}</td>
+            <td>${sumTR}</td>
+            <td>${totTmP}</td>
+            <td>${totTmR}</td>
+          </tr>
+        </tfoot>`;
+      hTable.innerHTML = hHtml;
+
+      // Tabela de Perdas Justificadas (Kg)
+      const lBody = document.getElementById('pcLossTableBody');
+      const losses = data.losses || [];
+      lBody.innerHTML = losses.length ? losses.map(l => `
+        <tr>
+          <td><strong>${esc(l.kg)} kg</strong></td>
+          <td><span class="badge ${l.origin === 'Estoque' ? 'badge-baixa' : 'badge-media'}">${esc(l.origin)}</span></td>
+          <td>${esc(l.prod)}</td>
+          <td>${esc(l.reason)}</td>
+          <td>${esc(l.resp)}</td>
+          <td class="manager-only no-print"><button type="button" class="btn btn-danger btn-sm" onclick="deletePcLoss('${esc(l.id)}')">✕</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" style="color:var(--muted);padding:12px;">Nenhuma perda justificada lançada neste dia.</td></tr>';
+    }
+
+    function updatePcComputed(data) {
+      const abV = Number(data.abVenda) || 0, abT = Number(data.abTc) || 0;
+      const feV = Number(data.feVenda) || 0, feT = Number(data.feTc) || 0;
+      const tVP = Number(data.totVendaProj) || 0, tTP = Number(data.totTcProj) || 0;
+      const tVR = Number(data.totVendaReal) || 0, tTR = Number(data.totTcReal) || 0;
+
+      document.getElementById('pcAbTm').textContent = abT > 0 ? formatBRL(abV / abT) : 'R$ 0,00';
+      document.getElementById('pcFeTm').textContent = feT > 0 ? formatBRL(feV / feT) : 'R$ 0,00';
+      document.getElementById('pcTotTmProj').textContent = tTP > 0 ? formatBRL(tVP / tTP) : 'R$ 0,00';
+      document.getElementById('pcTotTmReal').textContent = tTR > 0 ? formatBRL(tVR / tTR) : 'R$ 0,00';
+
+      document.getElementById('pcTotBebUn').textContent = `${(Number(data.abBebUn) || 0) + (Number(data.feBebUn) || 0)} un.`;
+      document.getElementById('pcTotAdUn').textContent = `${(Number(data.abAdUn) || 0) + (Number(data.feAdUn) || 0)} un.`;
+      document.getElementById('pcTotSobUn').textContent = `${(Number(data.abSobUn) || 0) + (Number(data.feSobUn) || 0)} un.`;
+    }
+
+    window.selectPcDate = function(iso) {
+      pcSelectedDate = iso;
+      renderPlanoChao();
+    };
+
+    window.setPcHour = function(hr, field, val) {
+      if (!isManager) return;
+      const data = getPcDayData(pcSelectedDate);
+      if (!data.hourly) data.hourly = {};
+      if (!data.hourly[hr]) data.hourly[hr] = {};
+      data.hourly[hr][field] = val;
+      saveState();
+      renderPlanoChao();
+    };
+
+    // Listeners para inputs do Plano de Chão
+    [
+      ['pcStaffCount', 'staffCount'],
+      ['pcAbVenda', 'abVenda'], ['pcFeVenda', 'feVenda'],
+      ['pcTotVendaProj', 'totVendaProj'], ['pcTotVendaReal', 'totVendaReal'],
+      ['pcAbTc', 'abTc'], ['pcFeTc', 'feTc'],
+      ['pcTotTcProj', 'totTcProj'], ['pcTotTcReal', 'totTcReal'],
+      ['pcAbBebUn', 'abBebUn'], ['pcAbBebMtc', 'abBebMtc'], ['pcFeBebUn', 'feBebUn'], ['pcFeBebMtc', 'feBebMtc'],
+      ['pcAbAdUn', 'abAdUn'], ['pcAbAdMtc', 'abAdMtc'], ['pcFeAdUn', 'feAdUn'], ['pcFeAdMtc', 'feAdMtc'],
+      ['pcAbSobUn', 'abSobUn'], ['pcAbSobMtc', 'abSobMtc'], ['pcFeSobUn', 'feSobUn'], ['pcFeSobMtc', 'feSobMtc']
+    ].forEach(([elId, key]) => {
+      document.getElementById(elId).addEventListener('change', e => {
+        if (!isManager) return;
+        const data = getPcDayData(pcSelectedDate);
+        data[key] = e.target.value;
+        saveState();
+        updatePcComputed(data);
+      });
+    });
+
+    document.getElementById('pcLossForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = getPcDayData(pcSelectedDate);
+      if (!data.losses) data.losses = [];
+      data.losses.push({
+        id: 'pcl_' + Date.now(),
+        kg: document.getElementById('pcLossKg').value,
+        origin: document.getElementById('pcLossOrigin').value,
+        prod: document.getElementById('pcLossProd').value.trim(),
+        reason: document.getElementById('pcLossReason').value.trim(),
+        resp: document.getElementById('pcLossResp').value.trim()
+      });
+      saveState();
+      renderPlanoChao();
+      e.target.reset();
+      toast('Perda justificada registrada!', 'success');
+    });
+
+    window.deletePcLoss = function(id) {
+      const data = getPcDayData(pcSelectedDate);
+      data.losses = (data.losses || []).filter(l => l.id !== id);
+      saveState();
+      renderPlanoChao();
+      toast('Item removido.');
+    };
+
+    document.getElementById('pcCopyWppBtn').addEventListener('click', () => {
+      const data = getPcDayData(pcSelectedDate);
+      const escInfo = getEscalaCountForIso(pcSelectedDate);
+      const dateTxt = document.getElementById('pcDateDisplay').value;
+      const msg = `*🗺️ Plano de Chão — Giraffas Viracopos (${dateTxt})*\n\n` +
+        `👥 *Equipe:* ${data.staffCount || escInfo.total} colab. (${escInfo.mCnt} Manhã / ${escInfo.nCnt} Noite)\n\n` +
+        `🎯 *Metas & Venda*\n` +
+        `• Abertura: ${formatBRL(data.abVenda)} | TC: ${data.abTc || 0} | TM: ${document.getElementById('pcAbTm').textContent}\n` +
+        `• Fechamento: ${formatBRL(data.feVenda)} | TC: ${data.feTc || 0} | TM: ${document.getElementById('pcFeTm').textContent}\n` +
+        `• Total Proj.: ${formatBRL(data.totVendaProj)} | Real.: ${formatBRL(data.totVendaReal)}\n` +
+        `• Bebidas: ${document.getElementById('pcTotBebUn').textContent} | Adicionais: ${document.getElementById('pcTotAdUn').textContent} | Sobremesas: ${document.getElementById('pcTotSobUn').textContent}`;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(msg).then(() => toast('Plano de Chão copiado!', 'success'), () => fallbackCopy(msg));
+      } else {
+        fallbackCopy(msg);
+      }
     });
 
     // Inicialização
