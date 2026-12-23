@@ -938,6 +938,85 @@
         </form>
       </div>
 
+      <!-- Projetor Automático de Metas Hora a Hora — 7 Dias (Modelo Planilha Giraffas) -->
+      <div class="card" style="border-top:4px solid var(--giraffas-yellow);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;">🧮 Projetor de Metas Hora a Hora — 7 Dias (Semana -1 → Meta)</h3>
+          <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-light btn-sm" id="toggleProjBtn">👁️ Mostrar / Ocultar</button>
+            <button type="button" class="btn btn-yellow btn-sm manager-only" id="applyProjBtn">⚡ Aplicar Dia</button>
+            <button type="button" class="btn btn-dark btn-sm manager-only" id="applyAllProjBtn">⚡ Aplicar 7 Dias</button>
+            <button type="button" class="btn btn-orange btn-sm" id="copyProjWppBtn">📋 Copiar Dia</button>
+            <button type="button" class="btn btn-orange btn-sm" id="copyProjWeekWppBtn">📋 Copiar 7 Dias</button>
+          </div>
+        </div>
+
+        <div id="projBody">
+          <!-- Barra de 7 dias -->
+          <div class="no-print" style="margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">SELECIONE O DIA PARA PROJETAR (HOJE + 6 DIAS POSTERIORES):</div>
+            <div class="pc-days-bar" id="projDaysBar" style="margin-bottom:8px;"></div>
+            <div id="projWeekBanner" style="background:#FAF8F5;border:1px solid var(--border);border-left:4px solid var(--giraffas-orange);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div style="font-size:14px;font-weight:800;color:var(--giraffas-orange-dark);" id="projSelectedTitle">--/--</div>
+            <button type="button" class="btn btn-light btn-sm manager-only no-print" id="copyPrevDayCurveBtn" title="Copiar TM (-1) e TC (-1) do dia anterior">📑 Copiar curva do dia anterior</button>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div>
+              <label>Venda META do Dia (R$)</label>
+              <input type="number" step="0.01" min="0" id="projVendaMeta" />
+            </div>
+            <div>
+              <label>TC META do Dia (Cupons)</label>
+              <input type="number" min="1" id="projTcMeta" />
+            </div>
+            <div>
+              <label>MTC Adicionais (%)</label>
+              <input type="number" step="1" min="0" max="200" id="projPctAd" />
+            </div>
+            <div>
+              <label>MTC Bebidas (%)</label>
+              <input type="number" step="1" min="0" max="200" id="projPctBeb" />
+            </div>
+            <div>
+              <label>MTC Sobremesas (%)</label>
+              <input type="number" step="1" min="0" max="200" id="projPctSob" />
+            </div>
+            <div>
+              <label>Divisão Caixa 1 / Caixa 2 (%)</label>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="number" min="0" max="100" id="projCx1" style="width:50%;" title="Caixa 1 %" />
+                <span style="font-weight:800;font-size:12px;">/</span>
+                <input type="number" min="0" max="100" id="projCx2" style="width:50%;" title="Caixa 2 %" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Resumo Semana -1 vs Meta + Turnos + Caixas -->
+          <div class="kpi-grid" id="projKpiGrid" style="margin-bottom:14px;"></div>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div style="overflow-x:auto;">
+              <table class="pc-table" id="projShiftTable"></table>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="pc-table" id="projCaixaTable"></table>
+            </div>
+          </div>
+
+          <!-- Tabela Hora a Hora da Projeção -->
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+            Informe o <strong>TM (-1)</strong> e <strong>TC (-1)</strong> da semana anterior por faixa horária (09h–16h = Manhã | 16h–23h = Tarde/Noite). Os demais campos são calculados automaticamente:
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="pc-table" id="projHourlyTable"></table>
+          </div>
+        </div>
+      </div>
+
       <!-- Plano de Metas Detalhado (Modelo Giraffas: Objetivos e Metas + Hora a Hora) -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
@@ -1663,6 +1742,32 @@
       checklistDrafts: { abertura: {}, passagem: {}, fechamento: {} },
       checklistRecords: [],
       metasDetalhadas: {},
+      metaProjector: {
+        vendaMeta: 29953,
+        tcMeta: 510,
+        pctAd: 60,
+        pctBeb: 80,
+        pctSob: 40,
+        cx1: 60,
+        cx2: 40,
+        hours: {
+          '09 - 10': { tm1: 59.93, tc1: 7 },
+          '10 - 11': { tm1: 61.39, tc1: 23 },
+          '11 - 12': { tm1: 60.05, tc1: 65 },
+          '12 - 13': { tm1: 53.60, tc1: 76 },
+          '13 - 14': { tm1: 90.16, tc1: 40 },
+          '14 - 15': { tm1: 46.52, tc1: 31 },
+          '15 - 16': { tm1: 54.76, tc1: 31 },
+          '16 - 17': { tm1: 46.89, tc1: 18 },
+          '17 - 18': { tm1: 52.70, tc1: 28 },
+          '18 - 19': { tm1: 54.52, tc1: 25 },
+          '19 - 20': { tm1: 54.79, tc1: 40 },
+          '20 - 21': { tm1: 54.92, tc1: 53 },
+          '21 - 22': { tm1: 56.52, tc1: 30 },
+          '22 - 23': { tm1: 55.30, tc1: 20 }
+        }
+      },
+      metaProjectorByDay: {},
       planoChao: {},
       updatedAt: 0 // 0 garante que um dispositivo novo receba os dados da nuvem sem sobrescrever
     };
@@ -3426,6 +3531,7 @@
 
     document.getElementById('metaDetailDate').addEventListener('change', e => {
       metaDetailDate = e.target.value || getIsoDateOffset(0);
+      renderMetaProjector();
       renderMetaDetails();
     });
 
@@ -3715,12 +3821,390 @@
       }
     });
 
+    // =========================================================================
+    // PROJETOR DE METAS HORA A HORA — 7 DIAS (SEMANA -1 → META, TURNOS E CAIXAS)
+    // =========================================================================
+    const PROJ_HOURS = [
+      '09 - 10', '10 - 11', '11 - 12', '12 - 13', '13 - 14', '14 - 15', '15 - 16',
+      '16 - 17', '17 - 18', '18 - 19', '19 - 20', '20 - 21', '21 - 22', '22 - 23'
+    ];
+    const PROJ_MORNING_SET = new Set(['09 - 10', '10 - 11', '11 - 12', '12 - 13', '13 - 14', '14 - 15', '15 - 16']);
+    let projSelectedDate = getIsoDateOffset(0);
+
+    function getProjectorForDay(iso) {
+      if (!state.metaProjectorByDay) state.metaProjectorByDay = {};
+      if (!state.metaProjectorByDay[iso]) {
+        const base = state.metaProjector ? clone(state.metaProjector) : clone(DEFAULT_STATE.metaProjector);
+        state.metaProjectorByDay[iso] = base;
+      }
+      if (!state.metaProjectorByDay[iso].hours) {
+        state.metaProjectorByDay[iso].hours = clone(DEFAULT_STATE.metaProjector.hours);
+      }
+      return state.metaProjectorByDay[iso];
+    }
+
+    function computeProjectionFor(iso) {
+      const p = getProjectorForDay(iso);
+      const vendaMeta = Number(p.vendaMeta) || 0;
+      const tcMeta = Number(p.tcMeta) || 0;
+      const pctAd = (Number(p.pctAd) || 0) / 100;
+      const pctBeb = (Number(p.pctBeb) || 0) / 100;
+      const pctSob = (Number(p.pctSob) || 0) / 100;
+      const cx1 = (Number(p.cx1) || 60) / 100;
+      const cx2 = (Number(p.cx2) || 40) / 100;
+
+      let vendaS1 = 0, tcS1 = 0;
+      PROJ_HOURS.forEach(hr => {
+        const h = p.hours[hr] || { tm1: 0, tc1: 0 };
+        const tm1 = Number(h.tm1) || 0;
+        const tc1 = Number(h.tc1) || 0;
+        vendaS1 += tm1 * tc1;
+        tcS1 += tc1;
+      });
+      const tmS1 = tcS1 > 0 ? vendaS1 / tcS1 : 0;
+      const tmMeta = tcMeta > 0 ? vendaMeta / tcMeta : 0;
+
+      const rows = [];
+      let mFat = 0, mTc = 0, mAd = 0, mBeb = 0, mSob = 0;
+      let tFat = 0, tTc = 0, tAd = 0, tBeb = 0, tSob = 0;
+
+      PROJ_HOURS.forEach(hr => {
+        const h = p.hours[hr] || { tm1: 0, tc1: 0 };
+        const tm1 = Number(h.tm1) || 0;
+        const tc1 = Number(h.tc1) || 0;
+        const fat1 = tm1 * tc1;
+        const pctFat = vendaS1 > 0 ? fat1 / vendaS1 : 0;
+        const pctTc = tcS1 > 0 ? tc1 / tcS1 : 0;
+
+        const fatM = vendaMeta * pctFat;
+        const tcMExact = tcMeta * pctTc;
+        const tmM = tcMExact > 0 ? fatM / tcMExact : 0;
+        const adM = tcMExact * pctAd;
+        const bebM = tcMExact * pctBeb;
+        const sobM = tcMExact * pctSob;
+
+        if (PROJ_MORNING_SET.has(hr)) {
+          mFat += fatM; mTc += tcMExact; mAd += adM; mBeb += bebM; mSob += sobM;
+        } else {
+          tFat += fatM; tTc += tcMExact; tAd += adM; tBeb += bebM; tSob += sobM;
+        }
+
+        rows.push({
+          hr, tm1, tc1, pctFat, pctTc,
+          fatM, tcM: Math.round(tcMExact), tmM,
+          adM: Math.round(adM), bebM: Math.round(bebM), sobM: Math.round(sobM)
+        });
+      });
+
+      return {
+        vendaS1, tcS1, tmS1, vendaMeta, tcMeta, tmMeta,
+        totAd: Math.round(tcMeta * pctAd),
+        totBeb: Math.round(tcMeta * pctBeb),
+        totSob: Math.round(tcMeta * pctSob),
+        manha: {
+          fat: mFat, tc: Math.round(mTc), tm: mTc > 0 ? mFat / mTc : 0,
+          ad: Math.round(mAd), beb: Math.round(mBeb), sob: Math.round(mSob)
+        },
+        tarde: {
+          fat: tFat, tc: Math.round(tTc), tm: tTc > 0 ? tFat / tTc : 0,
+          ad: Math.round(tAd), beb: Math.round(tBeb), sob: Math.round(tSob)
+        },
+        cx1, cx2, rows
+      };
+    }
+
+    function formatIsoLabel(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')} (${WEEK_SHORT[dt.getDay()]})`;
+    }
+
+    function renderMetaProjector() {
+      // Barra dos 7 dias + soma semanal
+      const bar = document.getElementById('projDaysBar');
+      let barHtml = '';
+      let wkVenda = 0, wkTc = 0, wkAd = 0, wkBeb = 0, wkSob = 0;
+
+      for (let i = 0; i < 7; i++) {
+        const iso = getIsoDateOffset(i);
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const lbl = i === 0 ? 'Hoje' : WEEK_SHORT[dt.getDay()];
+        const cDay = computeProjectionFor(iso);
+        wkVenda += cDay.vendaMeta;
+        wkTc += cDay.tcMeta;
+        wkAd += cDay.totAd;
+        wkBeb += cDay.totBeb;
+        wkSob += cDay.totSob;
+        const kVal = cDay.vendaMeta >= 1000 ? `${(cDay.vendaMeta / 1000).toFixed(1).replace('.', ',')}k` : `${cDay.vendaMeta}`;
+        barHtml += `<button type="button" class="pc-day-btn ${iso === projSelectedDate ? 'active' : ''}" onclick="selectProjDate('${iso}')">${lbl} ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}<br><small style="opacity:0.85;">R$ ${kVal}</small></button>`;
+      }
+      bar.innerHTML = barHtml;
+
+      const wkTm = wkTc > 0 ? wkVenda / wkTc : 0;
+      document.getElementById('projWeekBanner').innerHTML = `
+        <span>📅 Acumulado 7 Dias: <strong style="color:var(--giraffas-orange);">${formatBRL(wkVenda)}</strong> • ${wkTc} TC • TM ${formatBRL(wkTm)}</span>
+        <span>Adic.: ${wkAd} | Beb.: ${wkBeb} | Sobr.: ${wkSob}</span>
+      `;
+
+      document.getElementById('projSelectedTitle').textContent = `📌 Projeção de ${formatIsoLabel(projSelectedDate)}`;
+
+      const p = getProjectorForDay(projSelectedDate);
+      const dis = !isManager;
+      const binds = [
+        ['projVendaMeta', 'vendaMeta'], ['projTcMeta', 'tcMeta'],
+        ['projPctAd', 'pctAd'], ['projPctBeb', 'pctBeb'], ['projPctSob', 'pctSob'],
+        ['projCx1', 'cx1'], ['projCx2', 'cx2']
+      ];
+      binds.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        el.value = p[key] ?? '';
+        el.disabled = dis;
+      });
+
+      const c = computeProjectionFor(projSelectedDate);
+
+      document.getElementById('projKpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="kpi-val" style="font-size:17px;">${formatBRL(c.vendaS1)}</div><div class="kpi-lbl">Venda Sem -1 (${c.tcS1} TC)</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="font-size:17px;">${formatBRL(c.tmS1)}</div><div class="kpi-lbl">TM Semana -1</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="font-size:17px;">${formatBRL(c.tmMeta)}</div><div class="kpi-lbl">TM Meta (${c.tcMeta} TC)</div></div>
+        <div class="kpi-card"><div class="kpi-val" style="font-size:17px;">${c.totAd} / ${c.totBeb} / ${c.totSob}</div><div class="kpi-lbl">Adic. / Beb. / Sobr.</div></div>
+      `;
+
+      document.getElementById('projShiftTable').innerHTML = `
+        <thead>
+          <tr><th colspan="4">📊 Metas por Turno</th></tr>
+          <tr><th>Turno</th><th>Venda</th><th>TC</th><th>TM</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>☀️ Manhã (09-16h)</strong></td>
+            <td class="pc-auto">${formatBRL(c.manha.fat)}</td>
+            <td><strong>${c.manha.tc}</strong></td>
+            <td>${formatBRL(c.manha.tm)}</td>
+          </tr>
+          <tr>
+            <td><strong>🌙 Tarde/Noite (16-23h)</strong></td>
+            <td class="pc-auto">${formatBRL(c.tarde.fat)}</td>
+            <td><strong>${c.tarde.tc}</strong></td>
+            <td>${formatBRL(c.tarde.tm)}</td>
+          </tr>
+          <tr style="background:#EBE5DC;font-weight:800;">
+            <td>TOTAL</td>
+            <td>${formatBRL(c.vendaMeta)}</td>
+            <td>${c.tcMeta}</td>
+            <td>${formatBRL(c.tmMeta)}</td>
+          </tr>
+        </tbody>
+      `;
+
+      const c1Lbl = Math.round(c.cx1 * 100);
+      const c2Lbl = Math.round(c.cx2 * 100);
+      document.getElementById('projCaixaTable').innerHTML = `
+        <thead>
+          <tr><th colspan="4">💳 Metas por Caixa (${c1Lbl}% / ${c2Lbl}%)</th></tr>
+          <tr><th>Item / Turno</th><th>Total</th><th>Caixa 1 (${c1Lbl}%)</th><th>Caixa 2 (${c2Lbl}%)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Adicionais Manhã</td><td><strong>${c.manha.ad}</strong></td><td>${Math.round(c.manha.ad * c.cx1)}</td><td>${Math.round(c.manha.ad * c.cx2)}</td></tr>
+          <tr><td>Adicionais Noite</td><td><strong>${c.tarde.ad}</strong></td><td>${Math.round(c.tarde.ad * c.cx1)}</td><td>${Math.round(c.tarde.ad * c.cx2)}</td></tr>
+          <tr><td>Bebidas Manhã</td><td><strong>${c.manha.beb}</strong></td><td>${Math.round(c.manha.beb * c.cx1)}</td><td>${Math.round(c.manha.beb * c.cx2)}</td></tr>
+          <tr><td>Bebidas Noite</td><td><strong>${c.tarde.beb}</strong></td><td>${Math.round(c.tarde.beb * c.cx1)}</td><td>${Math.round(c.tarde.beb * c.cx2)}</td></tr>
+          <tr><td>Sobremesas Manhã</td><td><strong>${c.manha.sob}</strong></td><td>${Math.round(c.manha.sob * c.cx1)}</td><td>${Math.round(c.manha.sob * c.cx2)}</td></tr>
+          <tr><td>Sobremesas Noite</td><td><strong>${c.tarde.sob}</strong></td><td>${Math.round(c.tarde.sob * c.cx1)}</td><td>${Math.round(c.tarde.sob * c.cx2)}</td></tr>
+        </tbody>
+      `;
+
+      const disAttr = isManager ? '' : 'disabled';
+      let hHtml = `
+        <thead>
+          <tr>
+            <th>Horário</th>
+            <th>TM (-1)</th>
+            <th>TC (-1)</th>
+            <th>% Fat</th>
+            <th>% TC</th>
+            <th>Fat. Meta</th>
+            <th>TC Meta</th>
+            <th>TM Meta</th>
+            <th>Adic.</th>
+            <th>Beb.</th>
+            <th>Sobr.</th>
+          </tr>
+        </thead><tbody>`;
+
+      c.rows.forEach(r => {
+        hHtml += `
+          <tr>
+            <td><strong>${r.hr}</strong></td>
+            <td><input type="number" step="0.01" value="${r.tm1}" ${disAttr} onchange="setProjHour('${r.hr}','tm1',this.value)" /></td>
+            <td><input type="number" value="${r.tc1}" ${disAttr} onchange="setProjHour('${r.hr}','tc1',this.value)" /></td>
+            <td>${(r.pctFat * 100).toFixed(2)}%</td>
+            <td>${(r.pctTc * 100).toFixed(2)}%</td>
+            <td class="pc-auto">${formatBRL(r.fatM)}</td>
+            <td><strong>${r.tcM}</strong></td>
+            <td>${formatBRL(r.tmM)}</td>
+            <td>${r.adM}</td>
+            <td>${r.bebM}</td>
+            <td>${r.sobM}</td>
+          </tr>`;
+      });
+      hHtml += `</tbody>`;
+      document.getElementById('projHourlyTable').innerHTML = hHtml;
+    }
+
+    window.selectProjDate = function(iso) {
+      projSelectedDate = iso;
+      metaDetailDate = iso;
+      renderMetaProjector();
+      renderMetaDetails();
+    };
+
+    window.setProjHour = function(hr, field, val) {
+      if (!isManager) return;
+      const p = getProjectorForDay(projSelectedDate);
+      if (!p.hours[hr]) p.hours[hr] = { tm1: 0, tc1: 0 };
+      p.hours[hr][field] = Number(val) || 0;
+      saveState();
+      renderMetaProjector();
+    };
+
+    [
+      ['projVendaMeta', 'vendaMeta'], ['projTcMeta', 'tcMeta'],
+      ['projPctAd', 'pctAd'], ['projPctBeb', 'pctBeb'], ['projPctSob', 'pctSob'],
+      ['projCx1', 'cx1'], ['projCx2', 'cx2']
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('change', e => {
+        if (!isManager) return;
+        const p = getProjectorForDay(projSelectedDate);
+        p[key] = Number(e.target.value) || 0;
+        if (key === 'cx1') p.cx2 = Math.max(0, 100 - p.cx1);
+        if (key === 'cx2') p.cx1 = Math.max(0, 100 - p.cx2);
+        saveState();
+        renderMetaProjector();
+      });
+    });
+
+    document.getElementById('copyPrevDayCurveBtn').addEventListener('click', () => {
+      if (!isManager) return;
+      const [y, m, d] = projSelectedDate.split('-').map(Number);
+      const prevDt = new Date(y, m - 1, d - 1);
+      const prevIso = `${prevDt.getFullYear()}-${String(prevDt.getMonth() + 1).padStart(2, '0')}-${String(prevDt.getDate()).padStart(2, '0')}`;
+      const prev = getProjectorForDay(prevIso);
+      const cur = getProjectorForDay(projSelectedDate);
+      cur.hours = clone(prev.hours);
+      saveState();
+      renderMetaProjector();
+      toast('Curva TM/TC (-1) copiada do dia anterior!', 'success');
+    });
+
+    document.getElementById('toggleProjBtn').addEventListener('click', () => {
+      const b = document.getElementById('projBody');
+      b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    });
+
+    function applyProjectionForDay(iso) {
+      const p = getProjectorForDay(iso);
+      const c = computeProjectionFor(iso);
+
+      if (iso === getIsoDateOffset(0)) {
+        state.metas.mGoal = Number(c.manha.fat.toFixed(2));
+        state.metas.nGoal = Number(c.tarde.fat.toFixed(2));
+      }
+
+      const d = getMetaDetailData(iso);
+      d.abVenda = c.manha.fat.toFixed(2);
+      d.feVenda = c.tarde.fat.toFixed(2);
+      d.totVendaProj = c.vendaMeta.toFixed(2);
+      d.abTc = c.manha.tc;
+      d.feTc = c.tarde.tc;
+      d.totTcProj = c.tcMeta;
+      d.abBebUn = c.manha.beb; d.abBebMtc = p.pctBeb;
+      d.feBebUn = c.tarde.beb; d.feBebMtc = p.pctBeb;
+      d.abAdUn = c.manha.ad;   d.abAdMtc = p.pctAd;
+      d.feAdUn = c.tarde.ad;   d.feAdMtc = p.pctAd;
+      d.abSobUn = c.manha.sob; d.abSobMtc = p.pctSob;
+      d.feSobUn = c.tarde.sob; d.feSobMtc = p.pctSob;
+
+      if (!d.hourly) d.hourly = {};
+      c.rows.forEach(r => {
+        d.hourly[r.hr] = {
+          ...(d.hourly[r.hr] || {}),
+          vp: r.fatM.toFixed(2),
+          tp: r.tcM
+        };
+      });
+    }
+
+    document.getElementById('applyProjBtn').addEventListener('click', () => {
+      if (!isManager) return;
+      applyProjectionForDay(projSelectedDate);
+      metaDetailDate = projSelectedDate;
+      saveState();
+      renderMetas();
+      renderMetaDetails();
+      toast(`Projeção de ${formatIsoLabel(projSelectedDate)} aplicada!`, 'success');
+    });
+
+    document.getElementById('applyAllProjBtn').addEventListener('click', () => {
+      if (!isManager) return;
+      for (let i = 0; i < 7; i++) {
+        applyProjectionForDay(getIsoDateOffset(i));
+      }
+      saveState();
+      renderMetas();
+      renderMetaDetails();
+      toast('Projeção dos 7 dias aplicada nas Metas e Hora a Hora!', 'success');
+    });
+
+    document.getElementById('copyProjWppBtn').addEventListener('click', () => {
+      const c = computeProjectionFor(projSelectedDate);
+      const c1 = Math.round(c.cx1 * 100), c2 = Math.round(c.cx2 * 100);
+      const msg = `*🧮 Projeção de Metas — Giraffas Viracopos (${formatIsoLabel(projSelectedDate)})*\n\n` +
+        `🎯 *Meta Total:* ${formatBRL(c.vendaMeta)} | TC: ${c.tcMeta} | TM: ${formatBRL(c.tmMeta)}\n` +
+        `☀️ *Manhã (09-16h):* ${formatBRL(c.manha.fat)} | TC: ${c.manha.tc} | TM: ${formatBRL(c.manha.tm)}\n` +
+        `🌙 *Noite (16-23h):* ${formatBRL(c.tarde.fat)} | TC: ${c.tarde.tc} | TM: ${formatBRL(c.tarde.tm)}\n\n` +
+        `💳 *Metas por Caixa (Cx1 ${c1}% / Cx2 ${c2}%)*\n` +
+        `• Adicionais Manhã: ${c.manha.ad} (${Math.round(c.manha.ad*c.cx1)} / ${Math.round(c.manha.ad*c.cx2)})\n` +
+        `• Adicionais Noite: ${c.tarde.ad} (${Math.round(c.tarde.ad*c.cx1)} / ${Math.round(c.tarde.ad*c.cx2)})\n` +
+        `• Bebidas Manhã: ${c.manha.beb} (${Math.round(c.manha.beb*c.cx1)} / ${Math.round(c.manha.beb*c.cx2)})\n` +
+        `• Bebidas Noite: ${c.tarde.beb} (${Math.round(c.tarde.beb*c.cx1)} / ${Math.round(c.tarde.beb*c.cx2)})\n` +
+        `• Sobremesas Manhã: ${c.manha.sob} (${Math.round(c.manha.sob*c.cx1)} / ${Math.round(c.manha.sob*c.cx2)})\n` +
+        `• Sobremesas Noite: ${c.tarde.sob} (${Math.round(c.tarde.sob*c.cx1)} / ${Math.round(c.tarde.sob*c.cx2)})`;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(msg).then(() => toast('Projeção do dia copiada!', 'success'), () => fallbackCopy(msg));
+      } else {
+        fallbackCopy(msg);
+      }
+    });
+
+    document.getElementById('copyProjWeekWppBtn').addEventListener('click', () => {
+      let wkVenda = 0, wkTc = 0;
+      const lines = [];
+      for (let i = 0; i < 7; i++) {
+        const iso = getIsoDateOffset(i);
+        const c = computeProjectionFor(iso);
+        wkVenda += c.vendaMeta;
+        wkTc += c.tcMeta;
+        lines.push(`• *${formatIsoLabel(iso)}:* ${formatBRL(c.vendaMeta)} (${c.tcMeta} TC | M: ${formatBRL(c.manha.fat)} / N: ${formatBRL(c.tarde.fat)})`);
+      }
+      const wkTm = wkTc > 0 ? wkVenda / wkTc : 0;
+      const msg = `*📅 Projeção 7 Dias — Giraffas Viracopos*\n\n${lines.join('\n')}\n\n🎯 *Total 7 Dias:* ${formatBRL(wkVenda)} | ${wkTc} TC | TM ${formatBRL(wkTm)}`;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(msg).then(() => toast('Resumo dos 7 dias copiado!', 'success'), () => fallbackCopy(msg));
+      } else {
+        fallbackCopy(msg);
+      }
+    });
+
     // Inicialização
     document.getElementById('todayPill').textContent = todayLabel;
     initFirebase(getActiveFirebaseConfig());
 
     function renderAll() {
       renderMetas();
+      renderMetaProjector();
       renderMetaDetails();
       renderEscala();
       renderPlanoChao();
