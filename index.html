@@ -602,6 +602,123 @@
     .toast.error { border-left-color: #EF4444; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* Break / Cardápio Colaborador */
+    .menu-day-card {
+      background: linear-gradient(135deg, #FFF7ED 0%, #FFFBEB 100%);
+      border: 1px solid #FDBA74;
+    }
+    .menu-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .menu-pill {
+      background: #FFF;
+      border: 1px solid #FED7AA;
+      color: #9A3412;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .menu-pill-drink {
+      background: #EFF6FF;
+      border-color: #BFDBFE;
+      color: #1E40AF;
+    }
+    .menu-pill-dessert {
+      background: #FDF2F8;
+      border-color: #FBCFE8;
+      color: #9D174D;
+    }
+    .kitchen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .kitchen-box {
+      background: #FAF8F5;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--giraffas-orange);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kitchen-qty {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--giraffas-orange);
+    }
+
+    /* Checklist Gerencial */
+    .chk-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chk-sector-title {
+      background: #2C2926;
+      color: var(--giraffas-yellow);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      margin: 14px 0 8px;
+    }
+    .chk-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FFF;
+    }
+    .chk-item.is-pending { border-color: #EF4444; background: #FEF2F2; }
+    .chk-item.is-ok { border-color: #86EFAC; background: #F0FDF4; }
+    .chk-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .chk-title { font-weight: 800; font-size: 14px; }
+    .chk-pop { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .chk-pop.hidden { display: none; }
+    .chk-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .chk-choice {
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FAF8F5;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chk-choice.active-ok { background: #16A34A; color: #FFF; border-color: #16A34A; }
+    .chk-choice.active-na { background: #64748B; color: #FFF; border-color: #64748B; }
+    .chk-choice.active-pend { background: #DC2626; color: #FFF; border-color: #DC2626; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: #FAF8F5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--giraffas-orange); }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
     /* Responsive */
     @media (max-width: 860px) {
       .menu-btn { display: inline-flex; }
@@ -642,6 +759,8 @@
     <button class="nav-item" data-tab="escala">🗓️ Escala Mensal</button>
     <button class="nav-item manager-only" data-tab="ocorrencias">📝 Ocorrências</button>
     <button class="nav-item" data-tab="perdas">🗑️ Perdas / Desperdícios</button>
+    <button class="nav-item" data-tab="break">🍽️ Break Colaborador</button>
+    <button class="nav-item manager-only" data-tab="checklist">✅ Checklist Gerencial</button>
     <button class="nav-item" data-tab="pops">📚 Biblioteca de POPs</button>
 
     <div class="sidebar-footer">
@@ -982,6 +1101,167 @@
       </div>
     </section>
 
+
+    <!-- TAB 6: BREAK COLABORADOR -->
+    <section id="tab-break" class="tab-panel">
+      <div class="page-head">
+        <h1 class="page-title">🍽️ Break Colaborador</h1>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="breakDaySelect" style="width:auto;font-weight:700;">
+            <option value="1">Segunda-feira</option>
+            <option value="2">Terça-feira</option>
+            <option value="3">Quarta-feira</option>
+            <option value="4">Quinta-feira</option>
+            <option value="5">Sexta-feira</option>
+            <option value="6">Sábado</option>
+            <option value="0">Domingo</option>
+          </select>
+          <button type="button" class="btn btn-orange btn-sm" id="copyBreakWppBtn">📋 Copiar Pedidos (WhatsApp)</button>
+        </div>
+      </div>
+
+      <div class="card menu-day-card">
+        <h3>📋 Cardápio do Dia — <span id="breakDayTitle"></span></h3>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);">PRATOS / LANCHES</div>
+        <div class="menu-pills" id="breakMenuMeals"></div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:10px;">BEBIDAS</div>
+        <div class="menu-pills" id="breakMenuDrinks"></div>
+        <div id="breakMenuDessertWrap" style="display:none;">
+          <div style="font-size:12px;font-weight:700;color:#9D174D;margin-top:10px;">🍦 SOBREMESA ESPECIAL</div>
+          <div class="menu-pills" id="breakMenuDessert"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>➕ Registrar Pedido de Break</h3>
+        <form id="breakForm" class="form-grid">
+          <div>
+            <label>Colaborador</label>
+            <input type="text" id="bkEmp" list="empDatalist" placeholder="Nome do colaborador" required />
+            <datalist id="empDatalist"></datalist>
+          </div>
+          <div>
+            <label>Turno</label>
+            <select id="bkTurno" required>
+              <option value="Manhã">Manhã</option>
+              <option value="Noite">Noite</option>
+            </select>
+          </div>
+          <div>
+            <label>Prato / Lanche</label>
+            <select id="bkMeal" required></select>
+          </div>
+          <div>
+            <label>Bebida</label>
+            <select id="bkDrink" required></select>
+          </div>
+          <div id="bkDessertField" style="display:none;">
+            <label>Sobremesa</label>
+            <select id="bkDessert"></select>
+          </div>
+          <div>
+            <label>Observação</label>
+            <input type="text" id="bkObs" placeholder="Ex: Sem cebola, sem feijão..." />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-orange" style="width:100%;justify-content:center;">Lançar Break</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>👨‍🍳 Painel de Produção da Cozinha (Hoje)</h3>
+        <div class="kitchen-grid" id="breakKitchenSummary"></div>
+      </div>
+
+      <div class="card">
+        <h3>📝 Pedidos Registrados Hoje (<span id="breakTodayCount">0</span>)</h3>
+        <div id="breakList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: CHECKLIST GERENCIAL -->
+    <section id="tab-checklist" class="tab-panel">
+      <div class="page-head">
+        <h1 class="page-title">✅ Checklist Gerencial</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-light btn-sm" id="chkSubRondaBtn">📋 Ronda Atual</button>
+          <button type="button" class="btn btn-dark btn-sm" id="chkSubHistBtn">📊 Histórico & Controle</button>
+        </div>
+      </div>
+
+      <!-- Sub-view: Ronda Atual -->
+      <div id="chkRondaView">
+        <div class="card">
+          <div class="chk-tabs" id="chkShiftTabs">
+            <button type="button" class="filter-pill active" data-shift="abertura">☀️ Abertura (25)</button>
+            <button type="button" class="filter-pill" data-shift="passagem">🔄 Passagem (22)</button>
+            <button type="button" class="filter-pill" data-shift="fechamento">🌙 Fechamento (26)</button>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label id="chkMgr1Label">Gerente Responsável</label>
+              <select id="chkMgr1">
+                <option value="Danilo de Queiros Silva">Danilo de Queiros Silva</option>
+                <option value="Maria Madalena Lopes">Maria Madalena Lopes</option>
+                <option value="Maria Gesilane Santos Souza">Maria Gesilane Santos Souza</option>
+                <option value="Wenderson dos Santos Garcia">Wenderson dos Santos Garcia</option>
+                <option value="Eduardo Candido da Costa">Eduardo Candido da Costa</option>
+              </select>
+            </div>
+            <div id="chkMgr2Wrap" style="display:none;">
+              <label>Gerente que Assume</label>
+              <select id="chkMgr2">
+                <option value="Maria Madalena Lopes">Maria Madalena Lopes</option>
+                <option value="Danilo de Queiros Silva">Danilo de Queiros Silva</option>
+                <option value="Maria Gesilane Santos Souza">Maria Gesilane Santos Souza</option>
+                <option value="Wenderson dos Santos Garcia">Wenderson dos Santos Garcia</option>
+                <option value="Eduardo Candido da Costa">Eduardo Candido da Costa</option>
+              </select>
+            </div>
+            <div>
+              <label>Progresso</label>
+              <div style="font-weight:800;font-size:15px;color:var(--giraffas-orange);" id="chkProgressText">0 / 25 (0%)</div>
+            </div>
+          </div>
+
+          <div class="escala-toolbar" style="margin-bottom:0;">
+            <div class="filter-group" id="chkFilters">
+              <button type="button" class="filter-pill active" data-cfilter="todos">Todos</button>
+              <button type="button" class="filter-pill" data-cfilter="faltam">Faltam</button>
+              <button type="button" class="filter-pill" data-cfilter="criticos">Críticos</button>
+              <button type="button" class="filter-pill" data-cfilter="pend">Pend.</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-light btn-sm" id="chkQuickRoundBtn">⚡ Ronda Rápida: OFF</button>
+              <button type="button" class="btn btn-yellow btn-sm" id="chkFillOkBtn">✔️ Restantes OK</button>
+              <button type="button" class="btn btn-orange btn-sm" id="chkSaveBtn">💾 Finalizar & Salvar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="chkItemsContainer"></div>
+      </div>
+
+      <!-- Sub-view: Histórico & Controle -->
+      <div id="chkHistView" style="display:none;">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-lbl">Total (50d)</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="kpiConf">0%</div><div class="kpi-lbl">Conformidade</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="kpiPend">0</div><div class="kpi-lbl">Pendências</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="kpiToday">0</div><div class="kpi-lbl">Hoje</div></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <h3 style="margin:0;">Histórico de Checklists (Retenção: 50 dias)</h3>
+            <button type="button" class="btn btn-dark btn-sm" id="chkExportCsvBtn">⬇️ Exportar CSV</button>
+          </div>
+          <div id="chkHistoryList"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Modal PIN -->
@@ -1058,6 +1338,21 @@
     </div>
   </div>
 
+  <!-- Modal Sucesso Checklist -->
+  <div class="modal-overlay" id="chkSuccessModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>✅ Checklist Salvo!</h3>
+        <button class="btn btn-light btn-sm" type="button" onclick="closeModal('chkSuccessModal')">✖</button>
+      </div>
+      <p id="chkSuccessSummary" style="font-size:14px;line-height:1.5;margin-bottom:12px;"></p>
+      <div class="modal-actions">
+        <button class="btn btn-light" type="button" onclick="closeModal('chkSuccessModal')">Fechar</button>
+        <button class="btn btn-orange" type="button" id="chkSendWppBtn">📲 Enviar no WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container"></div>
 
@@ -1115,6 +1410,9 @@
           content: '1. Filtrar e cobrir o óleo das fritadeiras (ou trocar conforme teste de fita).\n2. Desligar e raspar chapas com espátula adequada e higienizar bancadas em inox.\n3. Embalar, identificar e armazenar todos os insumos abertos com etiqueta de validade.\n4. Realizar limpeza de pisos, ralos e conferência final de gás e energia.'
         }
       ],
+      breaks: [],
+      checklistDrafts: { abertura: {}, passagem: {}, fechamento: {} },
+      checklistRecords: [],
       updatedAt: 0 // 0 garante que um dispositivo novo receba os dados da nuvem sem sobrescrever
     };
 
@@ -1194,7 +1492,7 @@
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
-        if (tab === 'ocorrencias' && !isManager) {
+        if ((tab === 'ocorrencias' || tab === 'checklist') && !isManager) {
           toast('Acesso restrito ao Modo Gestor.', 'error');
           return;
         }
@@ -1214,7 +1512,7 @@
         ? '🔐 <span class="btn-text-hide-sm">Modo Gestor</span>'
         : '👁️ <span class="btn-text-hide-sm">Modo Equipe</span>';
       document.getElementById('modeInfo').textContent = `Visualização: ${isManager ? 'Gestor' : 'Equipe'}`;
-      if (!isManager && document.getElementById('tab-ocorrencias').classList.contains('active')) {
+      if (!isManager && (document.getElementById('tab-ocorrencias').classList.contains('active') || document.getElementById('tab-checklist').classList.contains('active'))) {
         document.querySelector('.nav-item[data-tab="metas"]').click();
       }
       renderAll();
@@ -2294,6 +2592,507 @@
       }
     });
 
+    // =========================================================================
+    // BREAK COLABORADOR (Cardápio Oficial Giraffas Segunda a Domingo)
+    // =========================================================================
+    const BREAK_MENU = {
+      1: {
+        label: 'Segunda-feira',
+        meals: ['P7 - Steak Compactado', 'Frango Grill Fit', 'Brasil Ovos'],
+        drinks: ['Suco'],
+        desserts: []
+      },
+      2: {
+        label: 'Terça-feira',
+        meals: ['P2 - Hambúrguer com Ovo', 'Cubos de Frango', 'Brasil Ovos'],
+        drinks: ['Suco'],
+        desserts: []
+      },
+      3: {
+        label: 'Quarta-feira',
+        meals: ['P8 - Picadinho de Frango', 'Linguiça Acebolada', 'Brasil Ovos'],
+        drinks: ['Suco'],
+        desserts: []
+      },
+      4: {
+        label: 'Quinta-feira',
+        meals: ['P10 - Biffinho Acebolado', 'Estrogonofe de Frango', 'Brasil Ovos'],
+        drinks: ['Suco'],
+        desserts: []
+      },
+      5: {
+        label: 'Sexta-feira',
+        meals: ['P11 - Filezinhos de Frango', 'P4 - Iscas de Carne', 'X-Salada Simples', 'Croc Simples'],
+        drinks: ['Suco'],
+        desserts: []
+      },
+      6: {
+        label: 'Sábado',
+        meals: ['Churrasquito', 'Coxão de Frango Crocante', 'X-Egg Bacon', 'Croc Americano'],
+        drinks: ['Coca-Cola', 'Fanta Guaraná', 'Fanta Laranja'],
+        desserts: ['Sem sobremesa', 'Casquinha Baunilha', 'Casquinha Chocolate', 'Casquinha Mista']
+      },
+      0: {
+        label: 'Domingo',
+        meals: ['Filezinhos de Frango Empanados', 'Iscas de Carne Oriental Fit', 'Frango Crocante', 'Burger Americano'],
+        drinks: ['Coca-Cola', 'Fanta Guaraná', 'Fanta Laranja'],
+        desserts: ['Sem sobremesa', 'Sundae']
+      }
+    };
+
+    const breakDaySelect = document.getElementById('breakDaySelect');
+    breakDaySelect.value = String(now.getDay());
+    breakDaySelect.addEventListener('change', renderBreak);
+
+    function renderBreak() {
+      const dayIdx = Number(breakDaySelect.value);
+      const menu = BREAK_MENU[dayIdx] || BREAK_MENU[1];
+
+      document.getElementById('breakDayTitle').textContent = menu.label;
+      document.getElementById('breakMenuMeals').innerHTML = menu.meals.map(m => `<span class="menu-pill">${esc(m)}</span>`).join('');
+      document.getElementById('breakMenuDrinks').innerHTML = menu.drinks.map(d => `<span class="menu-pill menu-pill-drink">${esc(d)}</span>`).join('');
+
+      const dWrap = document.getElementById('breakMenuDessertWrap');
+      const dField = document.getElementById('bkDessertField');
+      if (menu.desserts.length) {
+        dWrap.style.display = 'block';
+        dField.style.display = 'block';
+        document.getElementById('breakMenuDessert').innerHTML = menu.desserts.filter(x => x !== 'Sem sobremesa').map(s => `<span class="menu-pill menu-pill-dessert">${esc(s)}</span>`).join('');
+        document.getElementById('bkDessert').innerHTML = menu.desserts.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      } else {
+        dWrap.style.display = 'none';
+        dField.style.display = 'none';
+        document.getElementById('bkDessert').innerHTML = '';
+      }
+
+      document.getElementById('bkMeal').innerHTML = menu.meals.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      document.getElementById('bkDrink').innerHTML = menu.drinks.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      document.getElementById('empDatalist').innerHTML = (state.employees || []).map(e => `<option value="${esc(e.name)}"></option>`).join('');
+
+      const todayBreaks = (state.breaks || []).filter(b => b.date === todayLabel);
+      document.getElementById('breakTodayCount').textContent = todayBreaks.length;
+
+      // Painel de produção da cozinha
+      const counts = {};
+      todayBreaks.forEach(b => {
+        counts[b.meal] = (counts[b.meal] || 0) + 1;
+      });
+      const kBox = document.getElementById('breakKitchenSummary');
+      const entries = Object.entries(counts);
+      kBox.innerHTML = entries.length ? entries.map(([meal, qty]) => `
+        <div class="kitchen-box">
+          <div class="kitchen-qty">${qty}x</div>
+          <div style="font-size:13px;font-weight:700;">${esc(meal)}</div>
+        </div>
+      `).join('') : '<div style="font-size:13px;color:var(--muted);">Nenhum pedido lançado hoje.</div>';
+
+      // Lista de pedidos
+      const list = document.getElementById('breakList');
+      list.innerHTML = todayBreaks.length ? todayBreaks.slice().reverse().map(b => `
+        <div class="item-row">
+          <div>
+            <strong>${esc(b.emp)}</strong> (${esc(b.turno)}) — <span style="color:var(--giraffas-orange);font-weight:700;">${esc(b.meal)}</span>
+            <div style="font-size:12px;color:var(--muted);">
+              🥤 ${esc(b.drink)}${b.dessert && b.dessert !== 'Sem sobremesa' ? ' • 🍦 ' + esc(b.dessert) : ''}${b.obs ? ' • Obs: ' + esc(b.obs) : ''} • ${esc(b.time || '')}
+            </div>
+          </div>
+          <button class="btn btn-danger btn-sm manager-only" type="button" onclick="deleteBreak('${esc(b.id)}')">Excluir</button>
+        </div>
+      `).join('') : '<div style="font-size:13px;color:var(--muted);">Nenhum pedido registrado hoje.</div>';
+    }
+
+    document.getElementById('breakForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!state.breaks) state.breaks = [];
+      const dayIdx = Number(breakDaySelect.value);
+      const hasDessert = (BREAK_MENU[dayIdx]?.desserts || []).length > 0;
+      state.breaks.push({
+        id: 'bk' + Date.now(),
+        emp: document.getElementById('bkEmp').value.trim(),
+        turno: document.getElementById('bkTurno').value,
+        meal: document.getElementById('bkMeal').value,
+        drink: document.getElementById('bkDrink').value,
+        dessert: hasDessert ? document.getElementById('bkDessert').value : '',
+        obs: document.getElementById('bkObs').value.trim(),
+        date: todayLabel,
+        time: nowTimeStr()
+      });
+      saveState();
+      renderBreak();
+      document.getElementById('bkEmp').value = '';
+      document.getElementById('bkObs').value = '';
+      toast('Pedido de break registrado!', 'success');
+    });
+
+    window.deleteBreak = function(id) {
+      state.breaks = (state.breaks || []).filter(b => b.id !== id);
+      saveState();
+      renderBreak();
+      toast('Pedido de break removido.');
+    };
+
+    document.getElementById('copyBreakWppBtn').addEventListener('click', () => {
+      const todayBreaks = (state.breaks || []).filter(b => b.date === todayLabel);
+      if (!todayBreaks.length) return toast('Nenhum pedido lançado hoje.', 'error');
+      const counts = {};
+      todayBreaks.forEach(b => { counts[b.meal] = (counts[b.meal] || 0) + 1; });
+      const resumoCozinha = Object.entries(counts).map(([m, q]) => `• ${q}x ${m}`).join('\n');
+      const listaDet = todayBreaks.map(b => `- ${b.emp} (${b.turno}): ${b.meal} + ${b.drink}${b.dessert && b.dessert !== 'Sem sobremesa' ? ' + ' + b.dessert : ''}${b.obs ? ' [' + b.obs + ']' : ''}`).join('\n');
+      const msg = `*🍽️ Break Colaborador — Giraffas Viracopos (${todayLabel})*\n\n*Resumo Cozinha:*\n${resumoCozinha}\n\n*Pedidos (${todayBreaks.length}):*\n${listaDet}`;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(msg).then(() => toast('Pedidos copiados para o WhatsApp!', 'success'), () => fallbackCopy(msg));
+      } else {
+        fallbackCopy(msg);
+      }
+    });
+
+    // =========================================================================
+    // CHECKLIST GERENCIAL (73 itens: Abertura 25, Passagem 22, Fechamento 26)
+    // =========================================================================
+    const CHECKLIST_DEF = {
+      abertura: [
+        // Gestão & Administrativo (8)
+        { id: 'ab1', sec: 'Gestão & Administrativo', title: 'Escala e presença da equipe', pop: 'Conferir presença, atrasos e cobertura mínima dos setores na abertura.', crit: false },
+        { id: 'ab2', sec: 'Gestão & Administrativo', title: 'Meta do turno comunicada', pop: 'Alinhar meta de vendas, ticket médio e foco do dia com a equipe.', crit: false },
+        { id: 'ab3', sec: 'Gestão & Administrativo', title: 'Fundo de caixa e troco', pop: 'Conferir fundo fixo, moedas e abertura dos PDVs no GCOM.', crit: false },
+        { id: 'ab4', sec: 'Gestão & Administrativo', title: 'Relatório de ruptura / estoque', pop: 'Verificar itens em falta ou estoque crítico para o almoço.', crit: false },
+        { id: 'ab5', sec: 'Gestão & Administrativo', title: 'Recebimento de mercadorias', pop: 'Conferir notas, integridade e temperatura de entregas matinais.', crit: true, temp: true },
+        { id: 'ab6', sec: 'Gestão & Administrativo', title: 'Planilha de validades (PVPS)', pop: 'Checar etiquetas de validade vencendo hoje em todos os setores.', crit: true },
+        { id: 'ab7', sec: 'Gestão & Administrativo', title: 'Ocorrências do fechamento anterior', pop: 'Ler livro/portal de ocorrências e dar andamento às pendências.', crit: false },
+        { id: 'ab8', sec: 'Gestão & Administrativo', title: 'Uniforme e apresentação pessoal', pop: 'Verificar toucas, unhas, adornos e uniformes limpos da equipe.', crit: true },
+        // Frente de Loja / Salão / Marketing (8)
+        { id: 'ab9', sec: 'Frente de Loja / Salão / Marketing', title: 'Totens e TVs de cardápio ligados', pop: 'Testar funcionamento dos totens de autoatendimento e telas.', crit: false },
+        { id: 'ab10', sec: 'Frente de Loja / Salão / Marketing', title: 'Balcão e vitrine higienizados', pop: 'Limpeza de vidros, bandejas, guardanapeiras e organização visual.', crit: false },
+        { id: 'ab11', sec: 'Frente de Loja / Salão / Marketing', title: 'Abastecimento de descartáveis', pop: 'Repor copos, canudos, talheres, sachês e embalagens delivery.', crit: false },
+        { id: 'ab12', sec: 'Frente de Loja / Salão / Marketing', title: 'Máquina de sorvete / milk-shake', pop: 'Verificar temperatura, mistura e teste de consistência.', crit: true, temp: true },
+        { id: 'ab13', sec: 'Frente de Loja / Salão / Marketing', title: 'Máquina de refrigerante e gelo', pop: 'Conferir pressão de CO2, xaropes e nível de gelo limpo.', crit: false },
+        { id: 'ab14', sec: 'Frente de Loja / Salão / Marketing', title: 'Chopeira e canecas congeladas', pop: 'Verificar temperatura do chope e reposição de canecas no freezer.', crit: false },
+        { id: 'ab15', sec: 'Frente de Loja / Salão / Marketing', title: 'Limpeza do piso e lixeiras', pop: 'Piso seco, sem resíduos e lixeiras com sacos novos.', crit: false },
+        { id: 'ab16', sec: 'Frente de Loja / Salão / Marketing', title: 'Material promocional atualizado', pop: 'Conferir campanhas vigentes e preços exibidos.', crit: false },
+        // Equipe / Caixas / Equipamentos (9)
+        { id: 'ab17', sec: 'Equipe / Caixas / Equipamentos', title: 'Exaustão e gás liberados', pop: 'Abrir registro de gás e ligar sistema de exaustão antes das chapas.', crit: true },
+        { id: 'ab18', sec: 'Equipe / Caixas / Equipamentos', title: 'Chapas e charbroiler pré-aquecidos', pop: 'Atingir temperatura ideal antes do primeiro pedido.', crit: false },
+        { id: 'ab19', sec: 'Equipe / Caixas / Equipamentos', title: 'Fritadeiras e qualidade do óleo', pop: 'Testar óleo com fita/visual e conferir temperatura de trabalho.', crit: true },
+        { id: 'ab20', sec: 'Equipe / Caixas / Equipamentos', title: 'Temperatura câmara resfriada', pop: 'Registrar temperatura entre 0°C e 4°C.', crit: true, temp: true },
+        { id: 'ab21', sec: 'Equipe / Caixas / Equipamentos', title: 'Temperatura câmara congelada', pop: 'Registrar temperatura abaixo de -12°C (ideal -18°C).', crit: true, temp: true },
+        { id: 'ab22', sec: 'Equipe / Caixas / Equipamentos', title: 'Linha fria e hortifrúti abastecidos', pop: 'Conferir saladas, molhos e proteínas porcionadas com etiqueta.', crit: true, temp: true },
+        { id: 'ab23', sec: 'Equipe / Caixas / Equipamentos', title: 'Banho-maria e arroz/feijão', pop: 'Verificar temperatura de manutenção acima de 60°C.', crit: true, temp: true },
+        { id: 'ab24', sec: 'Equipe / Caixas / Equipamentos', title: 'Lavatório de mãos abastecido', pop: 'Sabonete antisséptico, papel toalha e álcool 70% disponíveis.', crit: true },
+        { id: 'ab25', sec: 'Equipe / Caixas / Equipamentos', title: 'Impressoras de pedidos e KDS', pop: 'Testar comunicação do caixa/totem com a cozinha.', crit: false }
+      ],
+      passagem: [
+        // Segurança Alimentar / Temperaturas / Validades (8)
+        { id: 'pa1', sec: 'Segurança Alimentar / Temperaturas / Validades', title: 'Temperatura câmara resfriada', pop: 'Conferir e registrar temperatura na troca de turno.', crit: true, temp: true },
+        { id: 'pa2', sec: 'Segurança Alimentar / Temperaturas / Validades', title: 'Temperatura câmara congelada', pop: 'Conferir e registrar temperatura na troca de turno.', crit: true, temp: true },
+        { id: 'pa3', sec: 'Segurança Alimentar / Temperaturas / Validades', title: 'Temperatura pista fria / bancadas', pop: 'Garantir conservação correta dos insumos na linha.', crit: true, temp: true },
+        { id: 'pa4', sec: 'Segurança Alimentar / Temperaturas / Validades', title: 'Temperatura pista quente / banho-maria', pop: 'Manter alimentos quentes acima de 60°C.', crit: true, temp: true },
+        { id: 'pa5', sec: 'Segurança Alimentar / Temperaturas / Validades', title: 'Conferência de etiquetas (PVPS)', pop: 'Descartar itens vencidos e reetiquetar reposições.', crit: true },
+        { id: 'pa6', sec: 'Segurança Alimentar / Temperaturas / Validades', title: 'Controle de degelo em andamento', pop: 'Verificar proteínas em degelo controlado na câmara fria.', crit: true, temp: true },
+        { id: 'pa7', sec: 'Segurança Alimentar / Temperaturas / Validades', title: 'Lançamento de perdas do turno', pop: 'Confirmar que todas as perdas da manhã foram registradas.', crit: false },
+        { id: 'pa8', sec: 'Segurança Alimentar / Temperaturas / Validades', title: 'Amostras de alimentos coletadas', pop: 'Verificar coleta de amostras obrigatórias do almoço.', crit: true },
+        // Equipamentos / Linha de Produção (7)
+        { id: 'pa9', sec: 'Equipamentos / Linha de Produção', title: 'Qualidade do óleo das fritadeiras', pop: 'Filtrar resíduos e avaliar necessidade de troca.', crit: true },
+        { id: 'pa10', sec: 'Equipamentos / Linha de Produção', title: 'Chapas limpas e raspadas', pop: 'Entregar chapas livres de crostas para o turno da noite.', crit: false },
+        { id: 'pa11', sec: 'Equipamentos / Linha de Produção', title: 'Pré-preparo e reposição da noite', pop: 'Verificar estoque de carnes, frango, batata, arroz e molhos.', crit: false },
+        { id: 'pa12', sec: 'Equipamentos / Linha de Produção', title: 'Equipamentos sem falhas técnicas', pop: 'Sinalizar qualquer defeito em freezers, micro-ondas ou chapas.', crit: false },
+        { id: 'pa13', sec: 'Equipamentos / Linha de Produção', title: 'Máquina de sorvete e bebidas', pop: 'Conferir nível de calda, copos, casquinhas e refrigerantes.', crit: false },
+        { id: 'pa14', sec: 'Equipamentos / Linha de Produção', title: 'Reposição de embalagens e sachês', pop: 'Entregar frente de loja abastecida para o pico da noite.', crit: false },
+        { id: 'pa15', sec: 'Equipamentos / Linha de Produção', title: 'Conferência de caixas e sangrias', pop: 'Realizar fechamento/passagem de operadores e troco.', crit: false },
+        // Higiene / Sanitização / Limpeza (7)
+        { id: 'pa16', sec: 'Higiene / Sanitização / Limpeza', title: 'Bancadas de inox sanitizadas', pop: 'Limpeza com detergente neutro e álcool 70%.', crit: true },
+        { id: 'pa17', sec: 'Higiene / Sanitização / Limpeza', title: 'Pia de lavagem sem acúmulo', pop: 'Utensílios, cubas e pegadores lavados e organizados.', crit: false },
+        { id: 'pa18', sec: 'Higiene / Sanitização / Limpeza', title: 'Piso da cozinha limpo e seco', pop: 'Sem gordura ou restos de alimentos próximos à linha.', crit: false },
+        { id: 'pa19', sec: 'Higiene / Sanitização / Limpeza', title: 'Lixeiras esvaziadas', pop: 'Retirar lixo acumulado antes da troca de turno.', crit: false },
+        { id: 'pa20', sec: 'Higiene / Sanitização / Limpeza', title: 'Lavatório de mãos abastecido', pop: 'Conferir sabonete, papel e álcool.', crit: true },
+        { id: 'pa21', sec: 'Higiene / Sanitização / Limpeza', title: 'Balcão e área de atendimento limpos', pop: 'Sem bandejas acumuladas ou sujeira visível.', crit: false },
+        { id: 'pa22', sec: 'Higiene / Sanitização / Limpeza', title: 'Passagem de ocorrências concluída', pop: 'Alinhar equipe, faltas, entregas e metas com o gerente que assume.', crit: false }
+      ],
+      fechamento: [
+        // Higienização de Equipamentos / Cozinha (9)
+        { id: 'fe1', sec: 'Higienização de Equipamentos / Cozinha', title: 'Chapas desligadas e higienizadas', pop: 'Raspar, limpar e finalizar conforme procedimento.', crit: false },
+        { id: 'fe2', sec: 'Higienização de Equipamentos / Cozinha', title: 'Fritadeiras desligadas e filtradas', pop: 'Filtrar óleo, tampar cubas e limpar laterais.', crit: true },
+        { id: 'fe3', sec: 'Higienização de Equipamentos / Cozinha', title: 'Coifa e filtros higienizados', pop: 'Remover excesso de gordura visível e bandeja coletora.', crit: false },
+        { id: 'fe4', sec: 'Higienização de Equipamentos / Cozinha', title: 'Micro-ondas e fornos limpos', pop: 'Higienização interna e externa sem resíduos.', crit: false },
+        { id: 'fe5', sec: 'Higienização de Equipamentos / Cozinha', title: 'Bancadas e prateleiras sanitizadas', pop: 'Aplicar produto adequado e secar.', crit: true },
+        { id: 'fe6', sec: 'Higienização de Equipamentos / Cozinha', title: 'Utensílios e tábuas lavados', pop: 'Guardar tudo limpo e seco em local protegido.', crit: true },
+        { id: 'fe7', sec: 'Higienização de Equipamentos / Cozinha', title: 'Máquina de sorvete em modo conservação', pop: 'Higienizar bicos, bandeja e ativar modo noturno.', crit: true },
+        { id: 'fe8', sec: 'Higienização de Equipamentos / Cozinha', title: 'Máquina de refrigerante e suqueira', pop: 'Lavar bicos difusores e deixar de molho em sanitizante.', crit: true },
+        { id: 'fe9', sec: 'Higienização de Equipamentos / Cozinha', title: 'Pia e ralos limpos', pop: 'Retirar resíduos das grelhas e higienizar cubas.', crit: false },
+        // Estoque / Câmaras / Validades / Degelo IQF (9)
+        { id: 'fe10', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Insumos embalados e etiquetados', pop: 'Nenhum alimento aberto ou sem etiqueta de validade.', crit: true },
+        { id: 'fe11', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Degelo IQF programado para amanhã', pop: 'Separar proteínas em recipientes fechados e etiquetados.', crit: true, temp: true },
+        { id: 'fe12', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Temperatura câmara resfriada', pop: 'Conferir e registrar antes de encerrar o expediente.', crit: true, temp: true },
+        { id: 'fe13', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Temperatura câmara congelada', pop: 'Conferir e registrar antes de encerrar o expediente.', crit: true, temp: true },
+        { id: 'fe14', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Portas de freezers e câmaras vedadas', pop: 'Confirmar fechamento completo para evitar perda de frio.', crit: true },
+        { id: 'fe15', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Descarte de sobras e perdas lançado', pop: 'Registrar todas as perdas do fechamento no portal.', crit: false },
+        { id: 'fe16', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Estoque seco organizado e fechado', pop: 'Embalagens lacradas e afastadas do piso.', crit: false },
+        { id: 'fe17', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Contagem de itens críticos / CMV', pop: 'Conferir proteínas principais (ou contagem de terça/sexta).', crit: false },
+        { id: 'fe18', sec: 'Estoque / Câmaras / Validades / Degelo IQF', title: 'Amostras do jantar armazenadas', pop: 'Confirmar identificação e armazenamento correto.', crit: true },
+        // Segurança / Gás / Água / Limpeza Final (8)
+        { id: 'fe19', sec: 'Segurança / Gás / Água / Limpeza Final', title: 'Registro geral de gás fechado', pop: 'Verificar válvula principal de gás completamente fechada.', crit: true },
+        { id: 'fe20', sec: 'Segurança / Gás / Água / Limpeza Final', title: 'Equipamentos elétricos desligados', pop: 'Desligar chapas, fritadeiras, exaustão, TVs e totens.', crit: true },
+        { id: 'fe21', sec: 'Segurança / Gás / Água / Limpeza Final', title: 'Torneiras e registros de água fechados', pop: 'Checar ausência de vazamentos.', crit: false },
+        { id: 'fe22', sec: 'Segurança / Gás / Água / Limpeza Final', title: 'Lixo retirado e descartado corretamente', pop: 'Levar sacos fechados até a doca/lixeira do aeroporto.', crit: false },
+        { id: 'fe23', sec: 'Segurança / Gás / Água / Limpeza Final', title: 'Piso lavado e seco', pop: 'Cozinha e frente de loja higienizados para a abertura.', crit: false },
+        { id: 'fe24', sec: 'Segurança / Gás / Água / Limpeza Final', title: 'Fechamento de caixas e cofre', pop: 'Conferir vendas GCOM, sangrias, vouchers e valores no cofre.', crit: true },
+        { id: 'fe25', sec: 'Segurança / Gás / Água / Limpeza Final', title: 'Ponto eletrônico da equipe conferido', pop: 'Garantir registro de saída de todos os colaboradores.', crit: false },
+        { id: 'fe26', sec: 'Segurança / Gás / Água / Limpeza Final', title: 'Loja trancada e luzes apagadas', pop: 'Conferência final de portas, gradis e iluminação.', crit: true }
+      ]
+    };
+
+    let chkShift = 'abertura';
+    let chkFilter = 'todos';
+    let chkQuickRound = false;
+    let lastSavedChecklist = null;
+
+    document.getElementById('chkSubRondaBtn').addEventListener('click', () => {
+      document.getElementById('chkRondaView').style.display = 'block';
+      document.getElementById('chkHistView').style.display = 'none';
+    });
+    document.getElementById('chkSubHistBtn').addEventListener('click', () => {
+      document.getElementById('chkRondaView').style.display = 'none';
+      document.getElementById('chkHistView').style.display = 'block';
+      renderChecklistHistory();
+    });
+
+    document.querySelectorAll('#chkShiftTabs .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#chkShiftTabs .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        chkShift = btn.dataset.shift;
+        renderChecklist();
+      });
+    });
+
+    document.querySelectorAll('#chkFilters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#chkFilters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        chkFilter = btn.dataset.cfilter;
+        renderChecklist();
+      });
+    });
+
+    document.getElementById('chkQuickRoundBtn').addEventListener('click', () => {
+      chkQuickRound = !chkQuickRound;
+      document.getElementById('chkQuickRoundBtn').textContent = `⚡ Ronda Rápida: ${chkQuickRound ? 'ON' : 'OFF'}`;
+      renderChecklist();
+    });
+
+    function getDraft(shift) {
+      if (!state.checklistDrafts) state.checklistDrafts = { abertura: {}, passagem: {}, fechamento: {} };
+      if (!state.checklistDrafts[shift]) state.checklistDrafts[shift] = {};
+      return state.checklistDrafts[shift];
+    }
+
+    function renderChecklist() {
+      const items = CHECKLIST_DEF[chkShift] || [];
+      const draft = getDraft(chkShift);
+
+      const isPass = chkShift === 'passagem';
+      document.getElementById('chkMgr1Label').textContent = isPass ? 'Gerente que Entrega' : 'Gerente Responsável';
+      document.getElementById('chkMgr2Wrap').style.display = isPass ? 'block' : 'none';
+
+      const answered = items.filter(it => draft[it.id]?.status).length;
+      const pct = items.length ? Math.round((answered / items.length) * 100) : 0;
+      document.getElementById('chkProgressText').textContent = `${answered} / ${items.length} (${pct}%)`;
+
+      const filtered = items.filter(it => {
+        const st = draft[it.id]?.status || '';
+        if (chkFilter === 'faltam') return !st;
+        if (chkFilter === 'criticos') return it.crit;
+        if (chkFilter === 'pend') return st === 'Pendente';
+        return true;
+      });
+
+      const container = document.getElementById('chkItemsContainer');
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card" style="font-size:13px;color:var(--muted);">Nenhum item neste filtro.</div>';
+        return;
+      }
+
+      let html = '';
+      let lastSec = '';
+      filtered.forEach(it => {
+        if (it.sec !== lastSec) {
+          html += `<div class="chk-sector-title">${esc(it.sec)}</div>`;
+          lastSec = it.sec;
+        }
+        const entry = draft[it.id] || {};
+        const st = entry.status || '';
+        const cardCls = st === 'Pendente' ? 'is-pending' : (st === 'OK' ? 'is-ok' : '');
+        html += `
+          <div class="chk-item ${cardCls}">
+            <div class="chk-item-head">
+              <div>
+                <div class="chk-title">
+                  ${it.crit ? '<span class="badge badge-alta">Crítico</span>' : ''}${esc(it.title)}
+                </div>
+                <div class="chk-pop ${chkQuickRound ? 'hidden' : ''}">${esc(it.pop)}</div>
+              </div>
+              ${it.temp ? `<div style="width:95px;flex-shrink:0;"><input type="text" placeholder="°C" value="${esc(entry.temp || '')}" onchange="setChkField('${it.id}','temp',this.value)" style="padding:6px 8px;font-size:13px;text-align:center;" /></div>` : ''}
+            </div>
+            <div class="chk-btn-grid">
+              <button type="button" class="chk-choice ${st === 'OK' ? 'active-ok' : ''}" onclick="setChkStatus('${it.id}','OK')">OK</button>
+              <button type="button" class="chk-choice ${st === 'N.A.' ? 'active-na' : ''}" onclick="setChkStatus('${it.id}','N.A.')">N.A.</button>
+              <button type="button" class="chk-choice ${st === 'Pendente' ? 'active-pend' : ''}" onclick="setChkStatus('${it.id}','Pendente')">Pendente</button>
+            </div>
+            ${st === 'Pendente' ? `
+              <div style="margin-top:8px;">
+                <input type="text" placeholder="Plano de Ação / Motivo (obrigatório)*" value="${esc(entry.action || '')}" oninput="setChkField('${it.id}','action',this.value)" style="border-color:#EF4444;" />
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    window.setChkStatus = function(id, status) {
+      const draft = getDraft(chkShift);
+      if (!draft[id]) draft[id] = {};
+      draft[id].status = status;
+      saveState();
+      renderChecklist();
+    };
+
+    window.setChkField = function(id, field, val) {
+      const draft = getDraft(chkShift);
+      if (!draft[id]) draft[id] = {};
+      draft[id][field] = val;
+      saveState();
+    };
+
+    document.getElementById('chkFillOkBtn').addEventListener('click', () => {
+      const items = CHECKLIST_DEF[chkShift] || [];
+      const draft = getDraft(chkShift);
+      items.forEach(it => {
+        if (!draft[it.id]?.status) {
+          draft[it.id] = { ...(draft[it.id] || {}), status: 'OK' };
+        }
+      });
+      saveState();
+      renderChecklist();
+      toast('Itens restantes marcados como OK!', 'success');
+    });
+
+    document.getElementById('chkSaveBtn').addEventListener('click', () => {
+      const items = CHECKLIST_DEF[chkShift] || [];
+      const draft = getDraft(chkShift);
+      const missing = items.filter(it => !draft[it.id]?.status);
+      if (missing.length) {
+        toast(`Ainda faltam ${missing.length} item(ns) sem resposta.`, 'error');
+        return;
+      }
+      const pendNoAction = items.filter(it => draft[it.id]?.status === 'Pendente' && !(draft[it.id]?.action || '').trim());
+      if (pendNoAction.length) {
+        toast('Preencha o Plano de Ação em todos os itens Pendentes.', 'error');
+        return;
+      }
+
+      const okCount = items.filter(it => draft[it.id].status === 'OK').length;
+      const pendCount = items.filter(it => draft[it.id].status === 'Pendente').length;
+      const naCount = items.filter(it => draft[it.id].status === 'N.A.').length;
+      const denom = items.length - naCount;
+      const confPct = denom > 0 ? Math.round((okCount / denom) * 100) : 100;
+
+      const rec = {
+        id: 'chk_' + Date.now(),
+        ts: Date.now(),
+        date: todayLabel,
+        time: nowTimeStr(),
+        shift: chkShift,
+        mgr1: document.getElementById('chkMgr1').value,
+        mgr2: chkShift === 'passagem' ? document.getElementById('chkMgr2').value : '',
+        total: items.length,
+        ok: okCount,
+        na: naCount,
+        pend: pendCount,
+        confPct,
+        answers: clone(draft)
+      };
+
+      // Retenção automática de 50 dias
+      const limitTs = Date.now() - (50 * 24 * 60 * 60 * 1000);
+      state.checklistRecords = (state.checklistRecords || []).filter(r => (r.ts || 0) >= limitTs);
+      state.checklistRecords.push(rec);
+      state.checklistDrafts[chkShift] = {};
+      saveState();
+
+      lastSavedChecklist = rec;
+      renderChecklist();
+      renderChecklistHistory();
+
+      document.getElementById('chkSuccessSummary').innerHTML =
+        `Checklist de <strong>${esc(rec.shift.toUpperCase())}</strong> salvo com <strong>${rec.confPct}% de conformidade</strong>.<br>` +
+        `OK: ${rec.ok} | N.A.: ${rec.na} | Pendentes: ${rec.pend}`;
+      openModal('chkSuccessModal');
+    });
+
+    document.getElementById('chkSendWppBtn').addEventListener('click', () => {
+      if (!lastSavedChecklist) return;
+      const r = lastSavedChecklist;
+      const items = CHECKLIST_DEF[r.shift] || [];
+      const temps = items.filter(it => it.temp && r.answers[it.id]?.temp)
+        .map(it => `• ${it.title}: ${r.answers[it.id].temp}°C`).join('\n');
+      const pends = items.filter(it => r.answers[it.id]?.status === 'Pendente')
+        .map(it => `• ${it.title}: ${r.answers[it.id].action}`).join('\n');
+
+      const msg = `*✅ Checklist ${r.shift.toUpperCase()} — Giraffas Viracopos (${r.date} ${r.time})*\n` +
+        `👤 Responsável: ${r.mgr1}${r.mgr2 ? ' → ' + r.mgr2 : ''}\n` +
+        `📊 Conformidade: *${r.confPct}%* (OK: ${r.ok} | N.A.: ${r.na} | Pend.: ${r.pend})\n` +
+        (temps ? `\n🌡️ *Temperaturas:*\n${temps}\n` : '') +
+        (pends ? `\n⚠️ *Pendências / Plano de Ação:*\n${pends}` : '\n✨ Sem pendências!');
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(msg).then(() => toast('Resumo do checklist copiado!', 'success'), () => fallbackCopy(msg));
+      } else {
+        fallbackCopy(msg);
+      }
+    });
+
+    function renderChecklistHistory() {
+      const recs = (state.checklistRecords || []).slice().reverse();
+      document.getElementById('kpiTotal').textContent = recs.length;
+      const avgConf = recs.length ? Math.round(recs.reduce((s, r) => s + (r.confPct || 0), 0) / recs.length) : 0;
+      document.getElementById('kpiConf').textContent = `${avgConf}%`;
+      document.getElementById('kpiPend').textContent = recs.reduce((s, r) => s + (r.pend || 0), 0);
+      document.getElementById('kpiToday').textContent = recs.filter(r => r.date === todayLabel).length;
+
+      const box = document.getElementById('chkHistoryList');
+      box.innerHTML = recs.length ? recs.map(r => `
+        <div class="item-row">
+          <div>
+            <strong>${esc(r.shift.toUpperCase())}</strong> • ${esc(r.date)} ${esc(r.time)} — <span class="badge ${r.pend > 0 ? 'badge-alta' : 'badge-baixa'}">${r.confPct}% OK</span>
+            <div style="font-size:12px;color:var(--muted);">Gerente: ${esc(r.mgr1)}${r.mgr2 ? ' → ' + esc(r.mgr2) : ''} | OK: ${r.ok} | N.A.: ${r.na} | Pend.: ${r.pend}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" type="button" onclick="deleteChecklistRec('${esc(r.id)}')">Excluir</button>
+        </div>
+      `).join('') : '<div style="font-size:13px;color:var(--muted);">Nenhum checklist salvo ainda.</div>';
+    }
+
+    window.deleteChecklistRec = function(id) {
+      state.checklistRecords = (state.checklistRecords || []).filter(r => r.id !== id);
+      saveState();
+      renderChecklistHistory();
+      toast('Registro excluído.');
+    };
+
+    document.getElementById('chkExportCsvBtn').addEventListener('click', () => {
+      const recs = state.checklistRecords || [];
+      if (!recs.length) return toast('Sem registros para exportar.', 'error');
+      const header = 'Data;Hora;Turno;Gerente;Assume;Total;OK;NA;Pendentes;Conformidade%\n';
+      const rows = recs.map(r => `${r.date};${r.time};${r.shift};"${r.mgr1}";"${r.mgr2 || ''}";${r.total};${r.ok};${r.na};${r.pend};${r.confPct}%`).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `checklists-giraffas-${todayLabel.replace('/', '-')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('CSV exportado!', 'success');
+    });
+
     // Inicialização
     document.getElementById('todayPill').textContent = todayLabel;
     initFirebase(getActiveFirebaseConfig());
@@ -2303,6 +3102,8 @@
       renderEscala();
       renderOcorrencias();
       renderPerdas();
+      renderBreak();
+      renderChecklist();
       renderPops();
     }
 
