@@ -389,6 +389,84 @@
     .st-FA { background: var(--danger-bg) !important; color: var(--danger-text) !important; font-weight: 800; }
     .st-AT { background: var(--info-bg) !important; color: var(--info-text) !important; font-weight: 800; }
     .st-N { background: #E0E7FF !important; color: #3730A3 !important; font-weight: 800; }
+    .st-manha { background: #FFF8F1; color: #9A3412; font-weight: 600; }
+    .st-noite { background: #F0F4FF; color: #312E81; font-weight: 600; }
+
+    /* Weekend Highlight */
+    .is-weekend-header {
+      background: #E7DFD5 !important;
+      color: #5C4D3C !important;
+    }
+    .is-weekend-col:not(.st-F):not(.st-FB):not(.st-FA):not(.st-AT) {
+      filter: brightness(0.96);
+    }
+
+    /* Group Divider Row */
+    tr.group-divider td {
+      background: #2C2926 !important;
+      color: #FFB800 !important;
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: left !important;
+      padding: 6px 10px !important;
+    }
+    tr.group-divider td.sticky-group-label {
+      position: sticky;
+      left: 0;
+      z-index: 12;
+    }
+
+    /* Footer Summary Rows */
+    table.escala-table tfoot td {
+      background: #F3EFE9;
+      font-weight: 800;
+      font-size: 11px;
+      border-top: 2px solid #D6CFC5;
+    }
+    table.escala-table tfoot td.col-fb,
+    table.escala-table tfoot td.col-name {
+      background: #EBE5DC;
+      z-index: 15;
+    }
+    .summary-low {
+      background: var(--danger-bg) !important;
+      color: var(--danger-text) !important;
+    }
+
+    /* Escala Toolbar & Filter Pills */
+    .escala-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #FAF8F5;
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover { background: #EFECE6; color: var(--giraffas-black); }
+    .filter-pill.active {
+      background: var(--giraffas-orange);
+      color: #FFF;
+      border-color: var(--giraffas-orange);
+    }
+
 
     /* Today Column Highlight */
     .is-today-header {
@@ -672,6 +750,19 @@
       </div>
 
       <div class="card">
+        <div class="escala-toolbar">
+          <div class="filter-group" id="escalaFilters">
+            <button type="button" class="filter-pill active" data-filter="todos">Todos</button>
+            <button type="button" class="filter-pill" data-filter="manha">☀️ Manhã</button>
+            <button type="button" class="filter-pill" data-filter="noite">🌙 Noite</button>
+            <button type="button" class="filter-pill" data-filter="gerencia">⭐ Gerência</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="search" id="escalaSearch" placeholder="🔍 Buscar colaborador..." style="width:190px;padding:6px 10px;font-size:13px;" />
+            <button type="button" class="btn btn-yellow btn-sm" id="scrollTodayBtn">📍 Ir para Hoje</button>
+          </div>
+        </div>
+
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:12px;">
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
             <strong>Legenda:</strong>
@@ -733,6 +824,14 @@
           <div>
             <label>Horário Padrão</label>
             <input type="text" id="newEmpShift" value="06:10" placeholder="Ex: 06:10 ou 14:10" required />
+          </div>
+          <div>
+            <label>Bloco / Turno</label>
+            <select id="newEmpGroup">
+              <option value="manha">☀️ Manhã / Abertura</option>
+              <option value="noite">🌙 Noite / Fechamento</option>
+              <option value="gerencia">⭐ Gerência / Liderança</option>
+            </select>
           </div>
           <div>
             <button type="submit" class="btn btn-dark" style="width:100%;justify-content:center;">+ Adicionar</button>
@@ -824,6 +923,18 @@
               <option value="Manhã">Manhã</option>
               <option value="Noite">Noite</option>
             </select>
+          </div>
+          <div>
+            <label>Motivo da Perda</label>
+            <input type="text" id="pdMotivo" list="motivoSuggestions" placeholder="Ex: Vencimento, Queimado..." required />
+            <datalist id="motivoSuggestions">
+              <option value="Vencimento / Validade"></option>
+              <option value="Erro de Preparo / Queimado"></option>
+              <option value="Queda / Acidente"></option>
+              <option value="Sobra de Fechamento"></option>
+              <option value="Erro de Pedido / Devolução"></option>
+              <option value="Avaria / Embalagem"></option>
+            </datalist>
           </div>
           <div>
             <label>Responsável</label>
@@ -1227,12 +1338,46 @@
       return Object.values(obj).filter(v => String(v).toUpperCase() === 'FB').length;
     }
 
+    let escalaFilter = 'todos';
+
     function isNightShift(val) {
       const s = String(val).trim().toUpperCase();
       if (s === 'N' || s === 'NOITE') return true;
       const hour = parseInt(s.split(':')[0], 10);
       return !isNaN(hour) && hour >= 12;
     }
+
+    function getEmpGroup(emp) {
+      if (emp.group) return emp.group;
+      const nm = String(emp.name || '').toLowerCase();
+      if (['madalena', 'gesilane', 'fabiana', 'danilo', 'yara', 'eduardo'].some(k => nm.includes(k))) {
+        return 'gerencia';
+      }
+      return isNightShift(emp.defaultShift) ? 'noite' : 'manha';
+    }
+
+    document.querySelectorAll('#escalaFilters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#escalaFilters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        escalaFilter = btn.dataset.filter;
+        renderEscala();
+      });
+    });
+
+    document.getElementById('escalaSearch').addEventListener('input', renderEscala);
+
+    function scrollToTodayCol() {
+      const wrap = document.querySelector('.matrix-wrap');
+      const todayTh = document.querySelector('#escalaTable .is-today-header');
+      if (!wrap || !todayTh) {
+        toast('O dia de hoje não está no mês selecionado.');
+        return;
+      }
+      const leftPos = todayTh.offsetLeft - 260;
+      wrap.scrollTo({ left: Math.max(0, leftPos), behavior: 'smooth' });
+    }
+    document.getElementById('scrollTodayBtn').addEventListener('click', scrollToTodayCol);
 
     function renderEscala() {
       const ym = state.selectedMonth || currentMonthStr;
@@ -1261,20 +1406,35 @@
       document.getElementById('todayNoite').innerHTML = nList.map(x => `<span class="chip chip-n">${x}</span>`).join('') || '<span class="chip">Nenhum</span>';
       document.getElementById('todayFolga').innerHTML = fList.map(x => `<span class="chip chip-f">${x}</span>`).join('') || '<span class="chip">Nenhum</span>';
 
+      // Filtrar colaboradores
+      const searchQ = (document.getElementById('escalaSearch')?.value || '').trim().toLowerCase();
+      const allEmps = state.employees || [];
+      const filteredEmps = allEmps.filter(emp => {
+        const g = getEmpGroup(emp);
+        if (escalaFilter !== 'todos' && g !== escalaFilter) return false;
+        if (searchQ && !emp.name.toLowerCase().includes(searchQ)) return false;
+        return true;
+      });
+
       // Matriz
       const table = document.getElementById('escalaTable');
+      const weekendDays = {};
       let html = '<thead><tr><th class="col-fb">FB</th><th class="col-name">Colaborador</th>';
       for (let d = 1; d <= totalDays; d++) {
-        const dow = WEEK_INITIALS[new Date(year, month - 1, d).getDay()];
+        const dowIdx = new Date(year, month - 1, d).getDay();
+        const isWknd = dowIdx === 0 || dowIdx === 6;
+        weekendDays[d] = isWknd;
+        const dow = WEEK_INITIALS[dowIdx];
         const todayCls = (isCurrentMonth && d === todayDay) ? 'is-today-header' : '';
-        html += `<th class="${todayCls}" data-col="${d}">${d}<br><small>${dow}</small></th>`;
+        const wkndCls = isWknd ? 'is-weekend-header' : '';
+        html += `<th class="${todayCls} ${wkndCls}" data-col="${d}">${d}<br><small>${dow}</small></th>`;
       }
       html += '</tr></thead><tbody>';
 
-      (state.employees || []).forEach(emp => {
-        html += `<tr data-emp="${esc(emp.id)}">`;
-        html += `<td class="col-fb">${countFB(emp, ym)}</td>`;
-        html += `<td class="col-name" title="${esc(emp.name)}">${esc(emp.name)}</td>`;
+      function renderEmpRow(emp) {
+        let rowHtml = `<tr data-emp="${esc(emp.id)}">`;
+        rowHtml += `<td class="col-fb">${countFB(emp, ym)}</td>`;
+        rowHtml += `<td class="col-name" title="${esc(emp.name)}"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span style="overflow:hidden;text-overflow:ellipsis;">${esc(emp.name)}</span><button type="button" class="btn btn-danger btn-sm manager-only" style="padding:1px 5px;font-size:10px;line-height:1.2;" title="Remover da escala" onclick="deleteEmployee('${esc(emp.id)}')">✕</button></div></td>`;
         for (let d = 1; d <= totalDays; d++) {
           const val = String(getEmpCell(emp, ym, d));
           const up = val.toUpperCase();
@@ -1284,12 +1444,53 @@
           else if (up === 'FA') stCls = 'st-FA';
           else if (up === 'AT') stCls = 'st-AT';
           else if (up === 'N') stCls = 'st-N';
+          else stCls = isNightShift(val) ? 'st-noite' : 'st-manha';
           const todayCls = (isCurrentMonth && d === todayDay) ? 'is-today-col' : '';
-          html += `<td class="day-cell ${stCls} ${todayCls}" data-emp="${esc(emp.id)}" data-day="${d}" data-col="${d}">${esc(up === 'F' ? 'F' : val)}</td>`;
+          const wkndCls = weekendDays[d] ? 'is-weekend-col' : '';
+          rowHtml += `<td class="day-cell ${stCls} ${todayCls} ${wkndCls}" data-emp="${esc(emp.id)}" data-day="${d}" data-col="${d}">${esc(up === 'F' ? 'F' : val)}</td>`;
         }
-        html += '</tr>';
-      });
+        rowHtml += '</tr>';
+        return rowHtml;
+      }
+
+      if (!filteredEmps.length) {
+        html += `<tr><td colspan="${totalDays + 2}" style="padding:18px;color:var(--muted);">Nenhum colaborador encontrado para este filtro.</td></tr>`;
+      } else if (escalaFilter === 'todos' && !searchQ) {
+        const groups = [
+          { key: 'gerencia', label: '⭐ Gerência / Liderança' },
+          { key: 'manha', label: '☀️ Manhã / Abertura' },
+          { key: 'noite', label: '🌙 Noite / Fechamento' }
+        ];
+        groups.forEach(gr => {
+          const members = filteredEmps.filter(e => getEmpGroup(e) === gr.key);
+          if (!members.length) return;
+          html += `<tr class="group-divider"><td class="sticky-group-label" colspan="2">${gr.label} (${members.length})</td><td colspan="${totalDays}"></td></tr>`;
+          members.forEach(emp => { html += renderEmpRow(emp); });
+        });
+      } else {
+        filteredEmps.forEach(emp => { html += renderEmpRow(emp); });
+      }
       html += '</tbody>';
+
+      // Rodapé de Resumo Automático (Em Loja M/N e Folgas)
+      const minExpected = Math.max(2, Math.floor(allEmps.length * 0.6));
+      html += '<tfoot><tr><td class="col-fb">👥</td><td class="col-name">Em Loja (M / N)</td>';
+      let folgaRow = '<tr><td class="col-fb">⚫</td><td class="col-name">Folga / Ausência</td>';
+      for (let d = 1; d <= totalDays; d++) {
+        let mCount = 0, nCount = 0, offCount = 0;
+        allEmps.forEach(emp => {
+          const v = String(getEmpCell(emp, ym, d)).toUpperCase();
+          if (['F', 'FB', 'FA', 'AT'].includes(v)) offCount++;
+          else if (isNightShift(v)) nCount++;
+          else mCount++;
+        });
+        const totalWork = mCount + nCount;
+        const lowCls = (allEmps.length >= 4 && totalWork < minExpected) ? 'summary-low' : '';
+        const todayCls = (isCurrentMonth && d === todayDay) ? 'is-today-col' : '';
+        html += `<td class="${lowCls} ${todayCls}" title="Manhã: ${mCount} | Noite: ${nCount} | Total: ${totalWork}">${mCount}M<br>${nCount}N</td>`;
+        folgaRow += `<td class="${todayCls}">${offCount}</td>`;
+      }
+      html += '</tr>' + folgaRow + '</tr></tfoot>';
       table.innerHTML = html;
 
       // Crosshair + Edição rápida
@@ -1370,10 +1571,12 @@
       const name = document.getElementById('newEmpName').value.trim();
       const shift = document.getElementById('newEmpShift').value.trim() || '06:10';
       if (!name) return;
+      const group = document.getElementById('newEmpGroup').value || (isNightShift(shift) ? 'noite' : 'manha');
       state.employees.push({
         id: 'emp_' + Date.now(),
         name,
         defaultShift: shift,
+        group,
         days: {}
       });
       saveState();
@@ -1393,6 +1596,15 @@
       saveState();
       renderEscala();
       toast('Lançamento desfeito.');
+    };
+
+    window.deleteEmployee = function(id) {
+      const emp = (state.employees || []).find(e => e.id === id);
+      if (!emp) return;
+      state.employees = state.employees.filter(e => e.id !== id);
+      saveState();
+      renderEscala();
+      toast(`${emp.name} removido(a) da escala.`);
     };
 
     // IMPORTADOR EXCEL (Suporte ao Modelo Giraffas com múltiplas abas, semanas separadas, coluna Horários e células pretas)
@@ -1449,11 +1661,15 @@
     }
 
     function shouldIgnoreName(name) {
-      const low = String(name || '').trim().toLowerCase();
+      const low = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
       if (!low || low.length < 2) return true;
       if (/^\d+$/.test(low)) return true;
       if (/^(atendente|estagi[aá]rio)\s*\d+$/i.test(low)) return true;
-      return IGNORE_ROW_TERMS.some(term => low === term || low.startsWith(term + ' (') || low.startsWith('total '));
+      if (low.includes('necessidade diária') || low.includes('necessidade diaria')) return true;
+      if (low.includes('colaboradores de folga') || low.includes('colaboradores em loja')) return true;
+      if (low.includes('total dia') || low.includes('total mês') || low.includes('total mes')) return true;
+      if (low.includes('quantidade de colaboradores')) return true;
+      return IGNORE_ROW_TERMS.some(term => low === term || low.startsWith(term + ' ') || low.startsWith(term + ' ('));
     }
 
     function parseExcelJsWorksheet(ws, ym) {
@@ -1557,10 +1773,12 @@
 
         if (!shiftFromHorario && !hasAnyDayData) continue;
 
+        const isGerSheet = /gerenc|lider/i.test(ws.name || '');
         list.push({
           id: 'imp_' + ws.name.replace(/\W+/g, '') + '_' + r + '_' + Date.now(),
           name: rawName,
           defaultShift: defShift,
+          group: isGerSheet ? 'gerencia' : (isNightShift(defShift) ? 'noite' : 'manha'),
           days: { [ym]: daysObj }
         });
       }
@@ -1632,10 +1850,12 @@
 
         if (!shiftFromHorario && !hasAnyDayData) continue;
 
+        const isGerSheet = /gerenc|lider/i.test(name || '');
         list.push({
           id: 'imp_' + name.replace(/\W+/g, '') + '_' + r + '_' + Date.now(),
           name: rawName,
           defaultShift: defShift,
+          group: isGerSheet ? 'gerencia' : (isNightShift(defShift) ? 'noite' : 'manha'),
           days: { [ym]: daysObj }
         });
       }
@@ -1795,6 +2015,7 @@
         <div class="item-row">
           <div>
             <strong>${esc(p.prod)}</strong> — ${esc(p.qtd)} un. (${esc(p.turno)})
+            ${p.motivo ? `<span class="badge badge-media" style="margin-left:6px;">${esc(p.motivo)}</span>` : ''}
             <div style="font-size:12px;color:var(--muted);">Resp: ${esc(p.resp)} • ${esc(p.date)}${p.time ? ' ' + esc(p.time) : ''}</div>
           </div>
           <button class="btn btn-danger btn-sm manager-only" type="button" onclick="deletePerda('${esc(p.id)}')">Excluir</button>
@@ -1809,6 +2030,7 @@
         prod: document.getElementById('pdProd').value.trim(),
         qtd: Number(document.getElementById('pdQtd').value) || 1,
         turno: document.getElementById('pdTurno').value,
+        motivo: document.getElementById('pdMotivo').value.trim(),
         resp: document.getElementById('pdResp').value.trim(),
         date: todayLabel,
         time: nowTimeStr()
@@ -1882,7 +2104,7 @@
       });
 
       const perdasHoje = (state.perdas || []).filter(p => p.date === todayLabel);
-      const perdasTxt = perdasHoje.length ? perdasHoje.map(p => `- ${p.prod}: ${p.qtd} un. (${p.turno})`).join('\n') : 'Sem perdas registradas hoje.';
+      const perdasTxt = perdasHoje.length ? perdasHoje.map(p => `- ${p.prod}: ${p.qtd} un. (${p.turno})${p.motivo ? ' — ' + p.motivo : ''}`).join('\n') : 'Sem perdas registradas hoje.';
       const ocs = (state.ocorrencias || []).slice(-3).map(o => `- [${o.prio}] ${o.turno}: ${o.desc}`).join('\n') || 'Sem ocorrências recentes.';
 
       const msg = `*Giraffas Viracopos (0528) — Resumo ${todayLabel}*\n\n` +
