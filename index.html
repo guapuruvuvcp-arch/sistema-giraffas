@@ -764,6 +764,51 @@
       text-align: center;
       min-width: 64px;
     }
+    .pc-pos-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #FAF8F5;
+    }
+    .pc-pos-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .pc-pos-title {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--giraffas-black);
+    }
+    .pc-qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pc-qty-btn {
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pc-qty-btn:hover { background: var(--giraffas-orange); color: #FFF; border-color: var(--giraffas-orange); }
+    .pc-slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pc-slot-select {
+      padding: 7px 9px;
+      font-size: 13px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #FFF;
+    }
     .pc-auto {
       font-weight: 800;
       color: var(--giraffas-orange-dark);
@@ -891,6 +936,92 @@
             <button type="submit" class="btn btn-orange" style="width:100%;justify-content:center;">Salvar Metas</button>
           </div>
         </form>
+      </div>
+
+      <!-- Plano de Metas Detalhado (Modelo Giraffas: Objetivos e Metas + Hora a Hora) -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="margin:0;">🎯 Objetivos e Metas Detalhadas (Abertura / Fechamento / Total)</h3>
+          <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="date" id="metaDetailDate" style="width:auto;padding:5px 8px;font-size:13px;" />
+            <button type="button" class="btn btn-light btn-sm" onclick="window.print()">🖨️ Imprimir A4</button>
+            <button type="button" class="btn btn-orange btn-sm" id="metaDetailWppBtn">📋 Copiar Metas</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="pc-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Indicador</th>
+                <th colspan="2">ABERTURA</th>
+                <th colspan="2">FECHAMENTO</th>
+                <th colspan="2">VENDA - TOTAL</th>
+              </tr>
+              <tr>
+                <th>Unid. / Meta</th>
+                <th>MTC (%)</th>
+                <th>Unid. / Meta</th>
+                <th>MTC (%)</th>
+                <th>Projetado</th>
+                <th>Realizado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>VENDA (R$)</strong></td>
+                <td colspan="2"><input type="number" step="0.01" id="pcAbVenda" placeholder="0,00" /></td>
+                <td colspan="2"><input type="number" step="0.01" id="pcFeVenda" placeholder="0,00" /></td>
+                <td><input type="number" step="0.01" id="pcTotVendaProj" placeholder="0,00" /></td>
+                <td><input type="number" step="0.01" id="pcTotVendaReal" placeholder="0,00" /></td>
+              </tr>
+              <tr>
+                <td><strong>TC (Cupons)</strong></td>
+                <td colspan="2"><input type="number" id="pcAbTc" placeholder="0" /></td>
+                <td colspan="2"><input type="number" id="pcFeTc" placeholder="0" /></td>
+                <td><input type="number" id="pcTotTcProj" placeholder="0" /></td>
+                <td><input type="number" id="pcTotTcReal" placeholder="0" /></td>
+              </tr>
+              <tr>
+                <td><strong>TM (R$)</strong></td>
+                <td colspan="2" class="pc-auto" id="pcAbTm">R$ 0,00</td>
+                <td colspan="2" class="pc-auto" id="pcFeTm">R$ 0,00</td>
+                <td class="pc-auto" id="pcTotTmProj">R$ 0,00</td>
+                <td class="pc-auto" id="pcTotTmReal">R$ 0,00</td>
+              </tr>
+              <tr>
+                <td><strong>BEBIDAS</strong></td>
+                <td><input type="number" id="pcAbBebUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcAbBebMtc" placeholder="%" /></td>
+                <td><input type="number" id="pcFeBebUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcFeBebMtc" placeholder="%" /></td>
+                <td colspan="2" class="pc-auto" id="pcTotBebUn">0 un.</td>
+              </tr>
+              <tr>
+                <td><strong>ADICIONAIS</strong></td>
+                <td><input type="number" id="pcAbAdUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcAbAdMtc" placeholder="%" /></td>
+                <td><input type="number" id="pcFeAdUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcFeAdMtc" placeholder="%" /></td>
+                <td colspan="2" class="pc-auto" id="pcTotAdUn">0 un.</td>
+              </tr>
+              <tr>
+                <td><strong>SOBREMESAS</strong></td>
+                <td><input type="number" id="pcAbSobUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcAbSobMtc" placeholder="%" /></td>
+                <td><input type="number" id="pcFeSobUn" placeholder="Unid." /></td>
+                <td><input type="number" step="0.1" id="pcFeSobMtc" placeholder="%" /></td>
+                <td colspan="2" class="pc-auto" id="pcTotSobUn">0 un.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⏱️ Acompanhamento Hora a Hora (08h às 23h)</h3>
+        <div style="overflow-x:auto;">
+          <table class="pc-table" id="pcHourlyTable"></table>
+        </div>
       </div>
     </section>
 
@@ -1331,10 +1462,10 @@
     </section>
 
 
-    <!-- TAB 8: PLANO DE CHÃO (7 DIAS - MODELO GIRAFFAS) -->
+    <!-- TAB 8: PLANO DE CHÃO (7 DIAS — POSIÇÕES DA EQUIPE) -->
     <section id="tab-planochao" class="tab-panel">
       <div class="page-head">
-        <h1 class="page-title">🗺️ Plano de Chão — Próximos 7 Dias</h1>
+        <h1 class="page-title">🗺️ Plano de Chão — Posições (7 Dias)</h1>
         <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-light btn-sm" onclick="window.print()">🖨️ Imprimir A4</button>
           <button type="button" class="btn btn-orange btn-sm" id="pcCopyWppBtn">📋 Copiar Plano (WhatsApp)</button>
@@ -1342,154 +1473,40 @@
       </div>
 
       <div class="card no-print">
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">PLANEJAMENTO DOS 7 DIAS POSTERIORES (SELECIONE O DIA):</div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">SELECIONE O DIA (HOJE + 6 DIAS POSTERIORES):</div>
         <div class="pc-days-bar" id="pcDaysBar"></div>
       </div>
 
-      <!-- Cabeçalho do Plano de Chão -->
       <div class="card">
-        <div class="form-grid" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
           <div>
-            <label>Data Selecionada</label>
-            <input type="text" id="pcDateDisplay" readonly style="font-weight:800;background:#FAF8F5;" />
+            <div style="font-size:12px;font-weight:700;color:var(--muted);">DIA SELECIONADO</div>
+            <div id="pcDateTitle" style="font-size:18px;font-weight:800;color:var(--giraffas-black);">--/--</div>
           </div>
-          <div>
-            <label>Qtd. Total de Colaboradores (Escala)</label>
-            <input type="number" min="0" id="pcStaffCount" />
-          </div>
-          <div>
-            <label>Equipe Escalada (Manhã / Noite)</label>
-            <div id="pcStaffSummary" style="font-size:13px;font-weight:700;padding:8px 0;color:var(--giraffas-orange-dark);">--</div>
-          </div>
+          <div id="pcStaffSummary" style="font-size:13px;font-weight:700;color:var(--giraffas-orange-dark);">--</div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted);" class="manager-only no-print">
+          💡 No <strong>Modo Gestor</strong>, use os botões <strong>- / +</strong> em cada função para definir quantas pessoas ficam naquela posição e selecione os colaboradores escalados.
         </div>
       </div>
 
-      <!-- Bloco 1: Objetivos e Metas + Venda Total -->
-      <div class="card">
-        <h3>🎯 Objetivos e Metas (Abertura / Fechamento / Total)</h3>
-        <div style="overflow-x:auto;">
-          <table class="pc-table">
-            <thead>
-              <tr>
-                <th rowspan="2">Indicador</th>
-                <th colspan="2">ABERTURA</th>
-                <th colspan="2">FECHAMENTO</th>
-                <th colspan="2">VENDA - TOTAL</th>
-              </tr>
-              <tr>
-                <th>Unid. / Meta</th>
-                <th>MTC (%)</th>
-                <th>Unid. / Meta</th>
-                <th>MTC (%)</th>
-                <th>Projetado</th>
-                <th>Realizado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>VENDA (R$)</strong></td>
-                <td colspan="2"><input type="number" step="0.01" id="pcAbVenda" placeholder="0,00" /></td>
-                <td colspan="2"><input type="number" step="0.01" id="pcFeVenda" placeholder="0,00" /></td>
-                <td><input type="number" step="0.01" id="pcTotVendaProj" placeholder="0,00" /></td>
-                <td><input type="number" step="0.01" id="pcTotVendaReal" placeholder="0,00" /></td>
-              </tr>
-              <tr>
-                <td><strong>TC (Cupons)</strong></td>
-                <td colspan="2"><input type="number" id="pcAbTc" placeholder="0" /></td>
-                <td colspan="2"><input type="number" id="pcFeTc" placeholder="0" /></td>
-                <td><input type="number" id="pcTotTcProj" placeholder="0" /></td>
-                <td><input type="number" id="pcTotTcReal" placeholder="0" /></td>
-              </tr>
-              <tr>
-                <td><strong>TM (R$)</strong></td>
-                <td colspan="2" class="pc-auto" id="pcAbTm">R$ 0,00</td>
-                <td colspan="2" class="pc-auto" id="pcFeTm">R$ 0,00</td>
-                <td class="pc-auto" id="pcTotTmProj">R$ 0,00</td>
-                <td class="pc-auto" id="pcTotTmReal">R$ 0,00</td>
-              </tr>
-              <tr>
-                <td><strong>BEBIDAS</strong></td>
-                <td><input type="number" id="pcAbBebUn" placeholder="Unid." /></td>
-                <td><input type="number" step="0.1" id="pcAbBebMtc" placeholder="%" /></td>
-                <td><input type="number" id="pcFeBebUn" placeholder="Unid." /></td>
-                <td><input type="number" step="0.1" id="pcFeBebMtc" placeholder="%" /></td>
-                <td colspan="2" class="pc-auto" id="pcTotBebUn">0 un.</td>
-              </tr>
-              <tr>
-                <td><strong>ADICIONAIS</strong></td>
-                <td><input type="number" id="pcAbAdUn" placeholder="Unid." /></td>
-                <td><input type="number" step="0.1" id="pcAbAdMtc" placeholder="%" /></td>
-                <td><input type="number" id="pcFeAdUn" placeholder="Unid." /></td>
-                <td><input type="number" step="0.1" id="pcFeAdMtc" placeholder="%" /></td>
-                <td colspan="2" class="pc-auto" id="pcTotAdUn">0 un.</td>
-              </tr>
-              <tr>
-                <td><strong>SOBREMESAS</strong></td>
-                <td><input type="number" id="pcAbSobUn" placeholder="Unid." /></td>
-                <td><input type="number" step="0.1" id="pcAbSobMtc" placeholder="%" /></td>
-                <td><input type="number" id="pcFeSobUn" placeholder="Unid." /></td>
-                <td><input type="number" step="0.1" id="pcFeSobMtc" placeholder="%" /></td>
-                <td colspan="2" class="pc-auto" id="pcTotSobUn">0 un.</td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="grid-2">
+        <!-- Turno Abertura -->
+        <div class="card" style="border-top:4px solid var(--giraffas-orange);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;">☀️ Abertura (Manhã)</h3>
+            <span class="badge badge-media" id="pcAbBadge">0 escalados</span>
+          </div>
+          <div id="pcAbPositions"></div>
         </div>
-      </div>
 
-      <!-- Bloco 2: Acompanhamento Hora a Hora (08-09 até 22-23) -->
-      <div class="card">
-        <h3>⏱️ Acompanhamento Hora a Hora (08h às 23h)</h3>
-        <div style="overflow-x:auto;">
-          <table class="pc-table" id="pcHourlyTable"></table>
-        </div>
-      </div>
-
-      <!-- Bloco 3: Desperdício e Perdas Justificadas -->
-      <div class="card">
-        <h3>🗑️ Desperdício e Perdas Justificadas (Kg)</h3>
-        <form id="pcLossForm" class="form-grid manager-only no-print" style="margin-bottom:14px;">
-          <div>
-            <label>Quantidade (Kg)</label>
-            <input type="number" step="0.01" min="0.01" id="pcLossKg" placeholder="Ex: 0.50" required />
+        <!-- Turno Fechamento -->
+        <div class="card" style="border-top:4px solid #3730A3;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;">🌙 Fechamento (Noite)</h3>
+            <span class="badge" style="background:#E0E7FF;color:#3730A3;" id="pcFeBadge">0 escalados</span>
           </div>
-          <div>
-            <label>Origem</label>
-            <select id="pcLossOrigin" required>
-              <option value="Estoque">Estoque</option>
-              <option value="Produzido">Produzido</option>
-            </select>
-          </div>
-          <div>
-            <label>Produto</label>
-            <input type="text" id="pcLossProd" placeholder="Ex: Filé de Frango" required />
-          </div>
-          <div>
-            <label>Motivo da Perda</label>
-            <input type="text" id="pcLossReason" list="motivoSuggestions" placeholder="Ex: Validade / Queimado" required />
-          </div>
-          <div>
-            <label>Assinatura / Responsável</label>
-            <input type="text" id="pcLossResp" placeholder="Nome" required />
-          </div>
-          <div>
-            <button type="submit" class="btn btn-orange" style="width:100%;justify-content:center;">+ Registrar</button>
-          </div>
-        </form>
-
-        <div style="overflow-x:auto;">
-          <table class="pc-table">
-            <thead>
-              <tr>
-                <th>Qtd. (Kg)</th>
-                <th>Estoque / Produzido</th>
-                <th>Produto</th>
-                <th>Motivo da Perda</th>
-                <th>Responsável</th>
-                <th class="manager-only no-print">Ação</th>
-              </tr>
-            </thead>
-            <tbody id="pcLossTableBody"></tbody>
-          </table>
+          <div id="pcFePositions"></div>
         </div>
       </div>
     </section>
@@ -1645,6 +1662,7 @@
       breaks: [],
       checklistDrafts: { abertura: {}, passagem: {}, fechamento: {} },
       checklistRecords: [],
+      metasDetalhadas: {},
       planoChao: {},
       updatedAt: 0 // 0 garante que um dispositivo novo receba os dados da nuvem sem sobrescrever
     };
@@ -3361,7 +3379,7 @@
     });
 
     // =========================================================================
-    // PLANO DE CHÃO (7 DIAS POSTERIORES — MODELO GIRAFFAS)
+    // METAS DETALHADAS (OBJETIVOS E METAS + HORA A HORA) & PLANO DE CHÃO (7D)
     // =========================================================================
     const PC_HOURS = [
       '08 - 09', '09 - 10', '10 - 11', '11 - 12', '12 - 13',
@@ -3370,68 +3388,51 @@
     ];
     const WEEK_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+    const PC_POSITIONS = [
+      { key: 'chapa', label: '🔥 Chapa', defaultQty: 1 },
+      { key: 'pista_ini', label: '🍽️ Pista de Montagem (Início)', defaultQty: 1 },
+      { key: 'pista_fim', label: '🍽️ Pista de Montagem (Final)', defaultQty: 1 },
+      { key: 'fritadeira', label: '🍟 Fritadeira', defaultQty: 1 },
+      { key: 'passa_prato', label: '🛎️ Passa Prato', defaultQty: 1 },
+      { key: 'cozinha', label: '👨‍🍳 Cozinha', defaultQty: 1 },
+      { key: 'pia', label: '🧼 Pia', defaultQty: 1 },
+      { key: 'caixa', label: '💳 Caixa', defaultQty: 1 },
+      { key: 'promotoria', label: '📣 Promotoria', defaultQty: 1 }
+    ];
+
     function getIsoDateOffset(offsetDays) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offsetDays);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    let metaDetailDate = getIsoDateOffset(0);
     let pcSelectedDate = getIsoDateOffset(0);
 
-    function getPcDayData(iso) {
-      if (!state.planoChao) state.planoChao = {};
-      if (!state.planoChao[iso]) {
-        state.planoChao[iso] = {
-          staffCount: '',
+    // --- METAS DETALHADAS (NA ABA METAS) ---
+    function getMetaDetailData(iso) {
+      if (!state.metasDetalhadas) state.metasDetalhadas = {};
+      if (!state.metasDetalhadas[iso]) {
+        state.metasDetalhadas[iso] = {
           abVenda: '', feVenda: '', totVendaProj: '', totVendaReal: '',
           abTc: '', feTc: '', totTcProj: '', totTcReal: '',
           abBebUn: '', abBebMtc: '', feBebUn: '', feBebMtc: '',
           abAdUn: '', abAdMtc: '', feAdUn: '', feAdMtc: '',
           abSobUn: '', abSobMtc: '', feSobUn: '', feSobMtc: '',
-          hourly: {},
-          losses: []
+          hourly: {}
         };
       }
-      return state.planoChao[iso];
+      return state.metasDetalhadas[iso];
     }
 
-    function getEscalaCountForIso(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      const ym = `${y}-${String(m).padStart(2, '0')}`;
-      let mCnt = 0, nCnt = 0;
-      (state.employees || []).forEach(emp => {
-        const v = String(getEmpCell(emp, ym, d)).toUpperCase();
-        if (['F', 'FB', 'FA', 'AT'].includes(v)) return;
-        if (isNightShift(v)) nCnt++;
-        else mCnt++;
-      });
-      return { mCnt, nCnt, total: mCnt + nCnt };
-    }
+    document.getElementById('metaDetailDate').addEventListener('change', e => {
+      metaDetailDate = e.target.value || getIsoDateOffset(0);
+      renderMetaDetails();
+    });
 
-    function renderPlanoChao() {
-      // Barra dos 7 dias (Hoje + 6 posteriores)
-      const bar = document.getElementById('pcDaysBar');
-      let barHtml = '';
-      for (let i = 0; i < 7; i++) {
-        const iso = getIsoDateOffset(i);
-        const [y, m, d] = iso.split('-').map(Number);
-        const dt = new Date(y, m - 1, d);
-        const lbl = i === 0 ? 'Hoje' : WEEK_SHORT[dt.getDay()];
-        barHtml += `<button type="button" class="pc-day-btn ${iso === pcSelectedDate ? 'active' : ''}" onclick="selectPcDate('${iso}')">${lbl}<br><small>${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}</small></button>`;
-      }
-      bar.innerHTML = barHtml;
+    function renderMetaDetails() {
+      document.getElementById('metaDetailDate').value = metaDetailDate;
+      const data = getMetaDetailData(metaDetailDate);
 
-      const data = getPcDayData(pcSelectedDate);
-      const [sy, sm, sd] = pcSelectedDate.split('-');
-      const sDt = new Date(Number(sy), Number(sm) - 1, Number(sd));
-      document.getElementById('pcDateDisplay').value = `${sd}/${sm}/${sy} (${WEEK_SHORT[sDt.getDay()]})`;
-
-      const escInfo = getEscalaCountForIso(pcSelectedDate);
-      const staffInput = document.getElementById('pcStaffCount');
-      staffInput.value = data.staffCount !== '' ? data.staffCount : escInfo.total;
-      staffInput.disabled = !isManager;
-      document.getElementById('pcStaffSummary').textContent = `☀️ ${escInfo.mCnt} Manhã  •  🌙 ${escInfo.nCnt} Noite  (Total: ${escInfo.total})`;
-
-      // Campos de Objetivos e Metas
       const fieldMap = [
         ['pcAbVenda', 'abVenda'], ['pcFeVenda', 'feVenda'],
         ['pcTotVendaProj', 'totVendaProj'], ['pcTotVendaReal', 'totVendaReal'],
@@ -3447,7 +3448,7 @@
         el.disabled = !isManager;
       });
 
-      updatePcComputed(data);
+      updateMetaDetailComputed(data);
 
       // Tabela Hora a Hora
       const hTable = document.getElementById('pcHourlyTable');
@@ -3502,23 +3503,9 @@
           </tr>
         </tfoot>`;
       hTable.innerHTML = hHtml;
-
-      // Tabela de Perdas Justificadas (Kg)
-      const lBody = document.getElementById('pcLossTableBody');
-      const losses = data.losses || [];
-      lBody.innerHTML = losses.length ? losses.map(l => `
-        <tr>
-          <td><strong>${esc(l.kg)} kg</strong></td>
-          <td><span class="badge ${l.origin === 'Estoque' ? 'badge-baixa' : 'badge-media'}">${esc(l.origin)}</span></td>
-          <td>${esc(l.prod)}</td>
-          <td>${esc(l.reason)}</td>
-          <td>${esc(l.resp)}</td>
-          <td class="manager-only no-print"><button type="button" class="btn btn-danger btn-sm" onclick="deletePcLoss('${esc(l.id)}')">✕</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="6" style="color:var(--muted);padding:12px;">Nenhuma perda justificada lançada neste dia.</td></tr>';
     }
 
-    function updatePcComputed(data) {
+    function updateMetaDetailComputed(data) {
       const abV = Number(data.abVenda) || 0, abT = Number(data.abTc) || 0;
       const feV = Number(data.feVenda) || 0, feT = Number(data.feTc) || 0;
       const tVP = Number(data.totVendaProj) || 0, tTP = Number(data.totTcProj) || 0;
@@ -3534,24 +3521,17 @@
       document.getElementById('pcTotSobUn').textContent = `${(Number(data.abSobUn) || 0) + (Number(data.feSobUn) || 0)} un.`;
     }
 
-    window.selectPcDate = function(iso) {
-      pcSelectedDate = iso;
-      renderPlanoChao();
-    };
-
     window.setPcHour = function(hr, field, val) {
       if (!isManager) return;
-      const data = getPcDayData(pcSelectedDate);
+      const data = getMetaDetailData(metaDetailDate);
       if (!data.hourly) data.hourly = {};
       if (!data.hourly[hr]) data.hourly[hr] = {};
       data.hourly[hr][field] = val;
       saveState();
-      renderPlanoChao();
+      renderMetaDetails();
     };
 
-    // Listeners para inputs do Plano de Chão
     [
-      ['pcStaffCount', 'staffCount'],
       ['pcAbVenda', 'abVenda'], ['pcFeVenda', 'feVenda'],
       ['pcTotVendaProj', 'totVendaProj'], ['pcTotVendaReal', 'totVendaReal'],
       ['pcAbTc', 'abTc'], ['pcFeTc', 'feTc'],
@@ -3562,52 +3542,174 @@
     ].forEach(([elId, key]) => {
       document.getElementById(elId).addEventListener('change', e => {
         if (!isManager) return;
-        const data = getPcDayData(pcSelectedDate);
+        const data = getMetaDetailData(metaDetailDate);
         data[key] = e.target.value;
         saveState();
-        updatePcComputed(data);
+        updateMetaDetailComputed(data);
       });
     });
 
-    document.getElementById('pcLossForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const data = getPcDayData(pcSelectedDate);
-      if (!data.losses) data.losses = [];
-      data.losses.push({
-        id: 'pcl_' + Date.now(),
-        kg: document.getElementById('pcLossKg').value,
-        origin: document.getElementById('pcLossOrigin').value,
-        prod: document.getElementById('pcLossProd').value.trim(),
-        reason: document.getElementById('pcLossReason').value.trim(),
-        resp: document.getElementById('pcLossResp').value.trim()
-      });
-      saveState();
-      renderPlanoChao();
-      e.target.reset();
-      toast('Perda justificada registrada!', 'success');
-    });
-
-    window.deletePcLoss = function(id) {
-      const data = getPcDayData(pcSelectedDate);
-      data.losses = (data.losses || []).filter(l => l.id !== id);
-      saveState();
-      renderPlanoChao();
-      toast('Item removido.');
-    };
-
-    document.getElementById('pcCopyWppBtn').addEventListener('click', () => {
-      const data = getPcDayData(pcSelectedDate);
-      const escInfo = getEscalaCountForIso(pcSelectedDate);
-      const dateTxt = document.getElementById('pcDateDisplay').value;
-      const msg = `*🗺️ Plano de Chão — Giraffas Viracopos (${dateTxt})*\n\n` +
-        `👥 *Equipe:* ${data.staffCount || escInfo.total} colab. (${escInfo.mCnt} Manhã / ${escInfo.nCnt} Noite)\n\n` +
-        `🎯 *Metas & Venda*\n` +
+    document.getElementById('metaDetailWppBtn').addEventListener('click', () => {
+      const data = getMetaDetailData(metaDetailDate);
+      const [y, m, d] = metaDetailDate.split('-');
+      const msg = `*🎯 Objetivos e Metas — Giraffas Viracopos (${d}/${m}/${y})*\n\n` +
         `• Abertura: ${formatBRL(data.abVenda)} | TC: ${data.abTc || 0} | TM: ${document.getElementById('pcAbTm').textContent}\n` +
         `• Fechamento: ${formatBRL(data.feVenda)} | TC: ${data.feTc || 0} | TM: ${document.getElementById('pcFeTm').textContent}\n` +
         `• Total Proj.: ${formatBRL(data.totVendaProj)} | Real.: ${formatBRL(data.totVendaReal)}\n` +
         `• Bebidas: ${document.getElementById('pcTotBebUn').textContent} | Adicionais: ${document.getElementById('pcTotAdUn').textContent} | Sobremesas: ${document.getElementById('pcTotSobUn').textContent}`;
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(msg).then(() => toast('Plano de Chão copiado!', 'success'), () => fallbackCopy(msg));
+        navigator.clipboard.writeText(msg).then(() => toast('Metas copiadas para o WhatsApp!', 'success'), () => fallbackCopy(msg));
+      } else {
+        fallbackCopy(msg);
+      }
+    });
+
+    // --- PLANO DE CHÃO 7D (POSIÇÕES DA EQUIPE: ABERTURA E FECHAMENTO) ---
+    function getPcDayPositions(iso) {
+      if (!state.planoChao) state.planoChao = {};
+      if (!state.planoChao[iso] || !state.planoChao[iso].abertura) {
+        const makeShift = () => {
+          const obj = {};
+          PC_POSITIONS.forEach(p => { obj[p.key] = { qty: p.defaultQty, staff: Array(p.defaultQty).fill('') }; });
+          return obj;
+        };
+        state.planoChao[iso] = { abertura: makeShift(), fechamento: makeShift() };
+      }
+      return state.planoChao[iso];
+    }
+
+    function getShiftRosterForIso(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const ym = `${y}-${String(m).padStart(2, '0')}`;
+      const manha = [], noite = [], todos = [];
+      (state.employees || []).forEach(emp => {
+        todos.push(emp.name);
+        const v = String(getEmpCell(emp, ym, d)).toUpperCase();
+        if (['F', 'FB', 'FA', 'AT'].includes(v)) return;
+        if (isNightShift(v)) noite.push(emp.name);
+        else manha.push(emp.name);
+      });
+      return { manha, noite, todos };
+    }
+
+    function renderShiftPositions(containerId, shiftKey, shiftObj, shiftRoster, allRoster) {
+      const box = document.getElementById(containerId);
+      const dis = isManager ? '' : 'disabled';
+      let html = '';
+
+      PC_POSITIONS.forEach(pos => {
+        if (!shiftObj[pos.key]) shiftObj[pos.key] = { qty: pos.defaultQty, staff: Array(pos.defaultQty).fill('') };
+        const entry = shiftObj[pos.key];
+        const qty = Math.max(0, Number(entry.qty ?? pos.defaultQty));
+        if (!Array.isArray(entry.staff)) entry.staff = [];
+        while (entry.staff.length < qty) entry.staff.push('');
+
+        html += `
+          <div class="pc-pos-card">
+            <div class="pc-pos-head">
+              <span class="pc-pos-title">${pos.label}</span>
+              <div class="pc-qty-ctrl">
+                <button type="button" class="pc-qty-btn manager-only no-print" onclick="changePcQty('${shiftKey}','${pos.key}',-1)">-</button>
+                <span style="font-size:12px;font-weight:800;min-width:22px;text-align:center;">${qty}</span>
+                <button type="button" class="pc-qty-btn manager-only no-print" onclick="changePcQty('${shiftKey}','${pos.key}',1)">+</button>
+              </div>
+            </div>
+            <div class="pc-slot-list">`;
+
+        if (qty === 0) {
+          html += `<div style="font-size:12px;color:var(--muted);font-style:italic;">Sem colaborador nesta função</div>`;
+        } else {
+          for (let i = 0; i < qty; i++) {
+            const selected = entry.staff[i] || '';
+            const others = allRoster.filter(n => !shiftRoster.includes(n));
+            let opts = `<option value="">-- Selecionar colaborador --</option>`;
+            if (shiftRoster.length) {
+              opts += `<optgroup label="Escalados neste turno">`;
+              shiftRoster.forEach(n => { opts += `<option value="${esc(n)}" ${selected === n ? 'selected' : ''}>${esc(n)}</option>`; });
+              opts += `</optgroup>`;
+            }
+            if (others.length) {
+              opts += `<optgroup label="Outros colaboradores">`;
+              others.forEach(n => { opts += `<option value="${esc(n)}" ${selected === n ? 'selected' : ''}>${esc(n)}</option>`; });
+              opts += `</optgroup>`;
+            }
+            if (selected && !allRoster.includes(selected)) {
+              opts += `<option value="${esc(selected)}" selected>${esc(selected)}</option>`;
+            }
+            html += `<select class="pc-slot-select" ${dis} onchange="setPcStaff('${shiftKey}','${pos.key}',${i},this.value)">${opts}</select>`;
+          }
+        }
+        html += `</div></div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    function renderPlanoChao() {
+      const bar = document.getElementById('pcDaysBar');
+      let barHtml = '';
+      for (let i = 0; i < 7; i++) {
+        const iso = getIsoDateOffset(i);
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const lbl = i === 0 ? 'Hoje' : WEEK_SHORT[dt.getDay()];
+        barHtml += `<button type="button" class="pc-day-btn ${iso === pcSelectedDate ? 'active' : ''}" onclick="selectPcDate('${iso}')">${lbl}<br><small>${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}</small></button>`;
+      }
+      bar.innerHTML = barHtml;
+
+      const [sy, sm, sd] = pcSelectedDate.split('-');
+      const sDt = new Date(Number(sy), Number(sm) - 1, Number(sd));
+      document.getElementById('pcDateTitle').textContent = `${sd}/${sm}/${sy} (${WEEK_SHORT[sDt.getDay()]})`;
+
+      const roster = getShiftRosterForIso(pcSelectedDate);
+      document.getElementById('pcStaffSummary').textContent = `Escala do dia: ☀️ ${roster.manha.length} Manhã  •  🌙 ${roster.noite.length} Noite`;
+      document.getElementById('pcAbBadge').textContent = `${roster.manha.length} na escala`;
+      document.getElementById('pcFeBadge').textContent = `${roster.noite.length} na escala`;
+
+      const dayPos = getPcDayPositions(pcSelectedDate);
+      renderShiftPositions('pcAbPositions', 'abertura', dayPos.abertura, roster.manha, roster.todos);
+      renderShiftPositions('pcFePositions', 'fechamento', dayPos.fechamento, roster.noite, roster.todos);
+    }
+
+    window.selectPcDate = function(iso) {
+      pcSelectedDate = iso;
+      renderPlanoChao();
+    };
+
+    window.changePcQty = function(shiftKey, posKey, delta) {
+      if (!isManager) return;
+      const dayPos = getPcDayPositions(pcSelectedDate);
+      const entry = dayPos[shiftKey][posKey];
+      const nextQty = Math.max(0, Math.min(8, (Number(entry.qty) || 0) + delta));
+      entry.qty = nextQty;
+      entry.staff = (entry.staff || []).slice(0, nextQty);
+      while (entry.staff.length < nextQty) entry.staff.push('');
+      saveState();
+      renderPlanoChao();
+    };
+
+    window.setPcStaff = function(shiftKey, posKey, idx, val) {
+      if (!isManager) return;
+      const dayPos = getPcDayPositions(pcSelectedDate);
+      dayPos[shiftKey][posKey].staff[idx] = val;
+      saveState();
+    };
+
+    document.getElementById('pcCopyWppBtn').addEventListener('click', () => {
+      const dayPos = getPcDayPositions(pcSelectedDate);
+      const dateTxt = document.getElementById('pcDateTitle').textContent;
+      const fmtShift = (obj) => PC_POSITIONS.map(p => {
+        const entry = obj[p.key] || { qty: 0, staff: [] };
+        if (!entry.qty) return null;
+        const names = (entry.staff || []).slice(0, entry.qty).map(n => n || 'A definir').join(', ');
+        return `• ${p.label}: ${names}`;
+      }).filter(Boolean).join('\n');
+
+      const msg = `*🗺️ Plano de Chão — Giraffas Viracopos (${dateTxt})*\n\n` +
+        `☀️ *ABERTURA (MANHÃ)*\n${fmtShift(dayPos.abertura)}\n\n` +
+        `🌙 *FECHAMENTO (NOITE)*\n${fmtShift(dayPos.fechamento)}`;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(msg).then(() => toast('Plano de Chão copiado para o WhatsApp!', 'success'), () => fallbackCopy(msg));
       } else {
         fallbackCopy(msg);
       }
@@ -3619,7 +3721,9 @@
 
     function renderAll() {
       renderMetas();
+      renderMetaDetails();
       renderEscala();
+      renderPlanoChao();
       renderOcorrencias();
       renderPerdas();
       renderBreak();
