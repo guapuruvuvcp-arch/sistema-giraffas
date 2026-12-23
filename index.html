@@ -946,6 +946,7 @@
             <button type="button" class="btn btn-light btn-sm" id="toggleProjBtn">👁️ Mostrar / Ocultar</button>
             <button type="button" class="btn btn-yellow btn-sm manager-only" id="applyProjBtn">⚡ Aplicar Dia</button>
             <button type="button" class="btn btn-dark btn-sm manager-only" id="applyAllProjBtn">⚡ Aplicar 7 Dias</button>
+            <button type="button" class="btn btn-danger btn-sm manager-only" id="clearProjDayBtn">🧹 Limpar Dia</button>
             <button type="button" class="btn btn-orange btn-sm" id="copyProjWppBtn">📋 Copiar Dia</button>
             <button type="button" class="btn btn-orange btn-sm" id="copyProjWeekWppBtn">📋 Copiar 7 Dias</button>
           </div>
@@ -1023,6 +1024,7 @@
           <h3 style="margin:0;">🎯 Objetivos e Metas Detalhadas (Abertura / Fechamento / Total)</h3>
           <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input type="date" id="metaDetailDate" style="width:auto;padding:5px 8px;font-size:13px;" />
+            <button type="button" class="btn btn-danger btn-sm manager-only" id="clearMetaDetailBtn">🧹 Limpar Tudo</button>
             <button type="button" class="btn btn-light btn-sm" onclick="window.print()">🖨️ Imprimir A4</button>
             <button type="button" class="btn btn-orange btn-sm" id="metaDetailWppBtn">📋 Copiar Metas</button>
           </div>
@@ -1429,8 +1431,12 @@
             <label>Prato / Lanche</label>
             <select id="bkMeal" required></select>
           </div>
+          <div id="bkMealManualWrap" style="display:none;">
+            <label>Digite o Break Manual</label>
+            <input type="text" id="bkMealManual" placeholder="Ex: Prato especial, lanche..." />
+          </div>
           <div>
-            <label>Bebida</label>
+            <label>Bebida (Suco ou Refrigerante)</label>
             <select id="bkDrink" required></select>
           </div>
           <div id="bkDessertField" style="display:none;">
@@ -1485,6 +1491,7 @@
                 <option value="Maria Madalena Lopes">Maria Madalena Lopes</option>
                 <option value="Maria Gesilane Santos Souza">Maria Gesilane Santos Souza</option>
                 <option value="Wenderson dos Santos Garcia">Wenderson dos Santos Garcia</option>
+                <option value="Fabiana da Silva Santos">Fabiana da Silva Santos</option>
                 <option value="Eduardo Candido da Costa">Eduardo Candido da Costa</option>
               </select>
             </div>
@@ -1495,6 +1502,7 @@
                 <option value="Danilo de Queiros Silva">Danilo de Queiros Silva</option>
                 <option value="Maria Gesilane Santos Souza">Maria Gesilane Santos Souza</option>
                 <option value="Wenderson dos Santos Garcia">Wenderson dos Santos Garcia</option>
+                <option value="Fabiana da Silva Santos">Fabiana da Silva Santos</option>
                 <option value="Eduardo Candido da Costa">Eduardo Candido da Costa</option>
               </select>
             </div>
@@ -3055,8 +3063,14 @@
         document.getElementById('bkDessert').innerHTML = '';
       }
 
-      document.getElementById('bkMeal').innerHTML = menu.meals.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
-      document.getElementById('bkDrink').innerHTML = menu.drinks.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+      const mealSel = document.getElementById('bkMeal');
+      mealSel.innerHTML = menu.meals.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('') +
+        `<option value="__MANUAL__">✍️ Outro (Lançar manual)</option>`;
+      document.getElementById('bkMealManualWrap').style.display = 'none';
+      document.getElementById('bkMealManual').required = false;
+
+      const allDrinks = ['Suco', 'Refrigerante (Coca-Cola)', 'Refrigerante (Fanta Guaraná)', 'Refrigerante (Fanta Laranja)', 'Refrigerante'];
+      document.getElementById('bkDrink').innerHTML = allDrinks.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
       document.getElementById('empDatalist').innerHTML = (state.employees || []).map(e => `<option value="${esc(e.name)}"></option>`).join('');
 
       const todayBreaks = (state.breaks || []).filter(b => b.date === todayLabel);
@@ -3091,16 +3105,32 @@
       `).join('') : '<div style="font-size:13px;color:var(--muted);">Nenhum pedido registrado hoje.</div>';
     }
 
+    document.getElementById('bkMeal').addEventListener('change', e => {
+      const isMan = e.target.value === '__MANUAL__';
+      document.getElementById('bkMealManualWrap').style.display = isMan ? 'block' : 'none';
+      const manInput = document.getElementById('bkMealManual');
+      manInput.required = isMan;
+      if (isMan) manInput.focus();
+    });
+
     document.getElementById('breakForm').addEventListener('submit', e => {
       e.preventDefault();
       if (!state.breaks) state.breaks = [];
       const dayIdx = Number(breakDaySelect.value);
       const hasDessert = (BREAK_MENU[dayIdx]?.desserts || []).length > 0;
+      const rawMeal = document.getElementById('bkMeal').value;
+      const finalMeal = rawMeal === '__MANUAL__'
+        ? document.getElementById('bkMealManual').value.trim()
+        : rawMeal;
+      if (!finalMeal) {
+        toast('Digite o nome do break manual.', 'error');
+        return;
+      }
       state.breaks.push({
         id: 'bk' + Date.now(),
         emp: document.getElementById('bkEmp').value.trim(),
         turno: document.getElementById('bkTurno').value,
-        meal: document.getElementById('bkMeal').value,
+        meal: finalMeal,
         drink: document.getElementById('bkDrink').value,
         dessert: hasDessert ? document.getElementById('bkDessert').value : '',
         obs: document.getElementById('bkObs').value.trim(),
@@ -3111,6 +3141,7 @@
       renderBreak();
       document.getElementById('bkEmp').value = '';
       document.getElementById('bkObs').value = '';
+      document.getElementById('bkMealManual').value = '';
       toast('Pedido de break registrado!', 'success');
     });
 
@@ -4101,6 +4132,34 @@
     document.getElementById('toggleProjBtn').addEventListener('click', () => {
       const b = document.getElementById('projBody');
       b.style.display = b.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('clearProjDayBtn').addEventListener('click', () => {
+      if (!isManager) return;
+      const p = getProjectorForDay(projSelectedDate);
+      p.vendaMeta = 0;
+      p.tcMeta = 0;
+      PROJ_HOURS.forEach(hr => { p.hours[hr] = { tm1: 0, tc1: 0 }; });
+      saveState();
+      renderMetaProjector();
+      toast(`Projeção de ${formatIsoLabel(projSelectedDate)} limpa!`, 'success');
+    });
+
+    document.getElementById('clearMetaDetailBtn').addEventListener('click', () => {
+      if (!isManager) return;
+      if (state.metasDetalhadas) {
+        delete state.metasDetalhadas[metaDetailDate];
+      }
+      if (metaDetailDate === getIsoDateOffset(0)) {
+        state.metas.mReal = 0;
+        state.metas.mGoal = 0;
+        state.metas.nReal = 0;
+        state.metas.nGoal = 0;
+      }
+      saveState();
+      renderMetas();
+      renderMetaDetails();
+      toast('Metas e Hora a Hora do dia limpos!', 'success');
     });
 
     function applyProjectionForDay(iso) {
